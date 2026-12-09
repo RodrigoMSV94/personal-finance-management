@@ -25,6 +25,8 @@ El acceso se protege con Spring Security, contraseñas BCrypt, sesiones y CSRF h
 
 ## Desarrollo local
 
+Consulta [`DESARROLLO-LOCAL.md`](DESARROLLO-LOCAL.md) para instrucciones detalladas de inicio y cierre en Windows/PowerShell.
+
 1. Copia `.env.example` a `.env` y cambia la contraseña local. Compose publica PostgreSQL en el puerto `5434` para evitar conflictos con servicios ya presentes en `5432` y `5433`.
 2. Inicia PostgreSQL:
 
