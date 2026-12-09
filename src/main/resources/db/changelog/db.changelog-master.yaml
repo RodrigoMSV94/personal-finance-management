@@ -34,3 +34,10 @@ databaseChangeLog:
         - sqlFile:
             path: db/changelog/changes/005-loan-installment-count.sql
             relativeToChangelogFile: false
+  - changeSet:
+      id: 006-preserve-expense-drafts-after-template-deletion
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/006-preserve-expense-drafts-after-template-deletion.sql
+            relativeToChangelogFile: false

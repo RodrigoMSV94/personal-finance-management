@@ -12,5 +12,7 @@ public interface FixedExpenseDraftJpaRepository extends JpaRepository<FixedExpen
 
     Optional<FixedExpenseDraftJpaEntity> findByIdAndUserId(long id, long userId);
 
+    List<FixedExpenseDraftJpaEntity> findByTemplateIdAndUserId(long templateId, long userId);
+
     boolean existsByUserIdAndTemplateIdAndYearAndMonth(long userId, long templateId, int year, int month);
 }

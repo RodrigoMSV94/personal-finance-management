@@ -55,8 +55,10 @@ public class FixedExpenseController {
             return redirect(month);
         }
         try {
-            fixedExpenseService.saveTemplate(user.id(), toTemplate(null, form));
-            attributes.addFlashAttribute("successMessage", "Plantilla de gasto fijo guardada.");
+            FixedExpenseTemplate template = fixedExpenseService.saveTemplate(user.id(), toTemplate(null, form));
+            fixedExpenseService.createDraftFromTemplate(user.id(), template.id(), month);
+            attributes.addFlashAttribute("successMessage",
+                    "Plantilla guardada y añadida a los gastos de este mes; ya puedes confirmarla.");
         } catch (IllegalArgumentException exception) {
             attributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
@@ -89,6 +91,19 @@ public class FixedExpenseController {
             attributes.addFlashAttribute("errorMessage", "No se encontró la plantilla.");
         } else {
             attributes.addFlashAttribute("successMessage", "Plantilla desactivada; los borradores anteriores se conservan.");
+        }
+        return redirect(month);
+    }
+
+    @PostMapping("/templates/{id}/delete")
+    public String deleteTemplate(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                                 @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (fixedExpenseService.deleteTemplate(user.id(), id)) {
+            attributes.addFlashAttribute("successMessage",
+                    "Plantilla eliminada; los gastos y movimientos de meses anteriores se conservan.");
+        } else {
+            attributes.addFlashAttribute("errorMessage", "No se encontró la plantilla.");
         }
         return redirect(month);
     }
@@ -151,10 +166,17 @@ public class FixedExpenseController {
 
     @PostMapping("/drafts/{id}/register")
     public String registerDraft(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                                @Valid @ModelAttribute FixedExpenseForm form, BindingResult result,
                                 @RequestParam String period, RedirectAttributes attributes) {
         YearMonth month = parseMonth(period, attributes);
+        if (result.hasErrors()) {
+            attributes.addFlashAttribute("errorMessage", "Revisa los datos del gasto antes de confirmarlo.");
+            return redirectToMonthlyExpenses(month);
+        }
         try {
-            return fixedExpenseService.registerDraft(user.id(), id)
+            return fixedExpenseService.confirmDraft(user.id(), id, new FixedExpenseDraft(id, null,
+                    form.getDescription(), form.getAmount(), form.getCategoryId(),
+                    form.getExpenseType(), form.getPaymentMethod(), form.getNotes(), null))
                     .map(draft -> {
                         attributes.addFlashAttribute(draft.movementId() == null ? "errorMessage" : "successMessage",
                                 draft.movementId() == null ? "No se pudo registrar el gasto." : "Gasto registrado.");

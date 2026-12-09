@@ -29,9 +29,9 @@
             </div>
         </div>
     </div>
-    <section class="panel-card mb-4">
-        <h2 class="h5">Plantillas reutilizables</h2>
-        <p class="text-secondary">Guarda aquí tus pagos habituales. Cada mes se copian como borradores editables; no se contabilizan hasta que confirmes cada uno.</p>
+    <details class="panel-card mb-4" open>
+        <summary class="h5 mb-3">Plantillas reutilizables <span class="text-secondary fs-6">(mostrar/ocultar)</span></summary>
+        <p class="text-secondary">Guarda aquí tus pagos habituales. Al añadir una plantilla, también aparece como borrador en el mes seleccionado. Edita, desactiva o elimina la plantilla; eliminarla conserva los meses anteriores.</p>
         <form th:action="@{/fixed-expenses/templates}" th:object="${templateForm}" method="post" class="row g-2 align-items-end mb-4">
             <input type="hidden" name="period" th:value="${selectedPeriod}">
             <div class="col-12 col-md-2"><label for="template-name" class="form-label">Descripción</label><input id="template-name" th:field="*{description}" class="form-control" maxlength="160" required></div>
@@ -44,11 +44,17 @@
             <div class="col-12 col-md-2"><label for="template-notes" class="form-label">Observaciones</label><input id="template-notes" th:field="*{notes}" class="form-control" maxlength="1000"></div>
             <div class="col-12 col-md-1"><button class="btn btn-primary w-100" type="submit">Guardar</button></div>
         </form>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Filtrar plantillas">
+            <span class="small text-secondary">Mostrar:</span>
+            <button type="button" class="btn btn-sm btn-primary" data-expense-filter="ALL" data-filter-rows="templateRows">Todas</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-expense-filter="FIXED" data-filter-rows="templateRows">Fijas</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-expense-filter="VARIABLE" data-filter-rows="templateRows">Variables</button>
+        </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Descripción</th><th>Importe</th><th>Tipo</th><th>Categoría</th><th>Pago</th><th>Observaciones</th><th></th></tr></thead>
+                <thead><tr><th>Descripción</th><th>Importe</th><th>Tipo</th><th>Categoría</th><th>Pago</th><th>Observaciones</th><th>Acciones</th></tr></thead>
                 <tbody>
-                <tr th:each="template : ${templates}">
+                <tr th:each="template : ${templates}" data-filter-row="templateRows" th:attr="data-expense-type=${template.expenseType.name()}">
                     <td data-label="Descripción"><form th:id="|template-${template.id}|" th:action="@{/fixed-expenses/templates/{id}(id=${template.id})}" method="post"></form><input th:attr="form=|template-${template.id}|" name="period" type="hidden" th:value="${selectedPeriod}"><input th:attr="form=|template-${template.id}|" name="description" class="form-control form-control-sm" maxlength="160" required th:value="${template.description}"></td>
                     <td data-label="Importe"><input th:attr="form=|template-${template.id}|" name="amount" type="number" min="0" step="0.01" class="form-control form-control-sm" required th:value="${template.amount}"></td>
                     <td data-label="Tipo"><select th:attr="form=|template-${template.id}|" name="expenseType" class="form-select form-select-sm" required><option value="FIXED" th:selected="${template.expenseType.name() == 'FIXED'}">Fijo</option><option value="VARIABLE" th:selected="${template.expenseType.name() == 'VARIABLE'}">Variable</option></select></td>
@@ -57,31 +63,39 @@
                     <td data-label="Observaciones"><input th:attr="form=|template-${template.id}|" name="notes" class="form-control form-control-sm" maxlength="1000" th:value="${template.notes}"></td>
                     <td data-label="Acciones" class="d-flex gap-1">
                         <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-primary" type="submit">Guardar</button>
-                        <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-danger" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/deactivate(id=${template.id})}" formmethod="post" formnovalidate>Desactivar</button>
+                        <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-warning" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/deactivate(id=${template.id})}" formmethod="post" formnovalidate>Desactivar</button>
+                        <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-danger" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/delete(id=${template.id})}" formmethod="post" formnovalidate onclick="return confirm('¿Eliminar esta plantilla? Se conservarán los gastos ya creados en meses anteriores.');">Eliminar</button>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(templates)}"><td colspan="7" class="text-center text-secondary py-3">Aún no tienes plantillas de gastos.</td></tr>
                 </tbody>
             </table>
         </div>
-    </section>
-    <section class="panel-card">
-        <div id="monthly-expenses" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div><h2 class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span></h2><p class="text-secondary mb-0">Reutiliza fijos y variables por separado. Puedes editar gastos ya confirmados; al quitarlos, desaparecen de este mes pero el movimiento registrado se conserva.</p></div>
+    </details>
+    <details class="panel-card" open>
+        <summary id="monthly-expenses" class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span> <span class="text-secondary fs-6">(mostrar/ocultar)</span></summary>
+        <p class="text-secondary mb-3">Puedes editar gastos ya confirmados; al quitarlos, desaparecen de este mes pero el movimiento registrado se conserva.</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div class="d-flex flex-wrap gap-2">
                 <form th:action="@{/fixed-expenses/drafts/generate/FIXED}" method="post" data-preserve-scroll><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos fijos</button></form>
                 <form th:action="@{/fixed-expenses/drafts/generate/VARIABLE}" method="post" data-preserve-scroll><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos variables</button></form>
-                <form th:action="@{/fixed-expenses/drafts/register-all}" method="post" data-preserve-scroll onsubmit="return confirm('¿Confirmas todos los gastos pendientes de este mes?');">
-                    <input type="hidden" name="period" th:value="${selectedPeriod}">
-                    <button class="btn btn-primary" type="submit">Confirmar todos los gastos</button>
-                </form>
             </div>
+            <form th:action="@{/fixed-expenses/drafts/register-all}" method="post" data-preserve-scroll onsubmit="return confirm('¿Confirmas todos los gastos pendientes de este mes?');">
+                <input type="hidden" name="period" th:value="${selectedPeriod}">
+                <button class="btn btn-primary" type="submit">Confirmar todos los gastos</button>
+            </form>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Filtrar gastos mensuales">
+            <span class="small text-secondary">Mostrar:</span>
+            <button type="button" class="btn btn-sm btn-primary" data-expense-filter="ALL" data-filter-rows="monthlyExpenseRows">Todos</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-expense-filter="FIXED" data-filter-rows="monthlyExpenseRows">Fijos</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-expense-filter="VARIABLE" data-filter-rows="monthlyExpenseRows">Variables</button>
         </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead><tr><th>Descripción</th><th>Importe</th><th>Tipo</th><th>Categoría</th><th>Pago</th><th>Observaciones</th><th>Acciones</th></tr></thead>
                 <tbody>
-                <tr th:each="draft : ${drafts}">
+                <tr th:each="draft : ${drafts}" data-filter-row="monthlyExpenseRows" th:attr="data-expense-type=${draft.expenseType.name()}">
                     <td data-label="Descripción"><form th:id="|draft-${draft.id}|" th:action="@{/fixed-expenses/drafts/{id}(id=${draft.id})}" method="post" data-preserve-scroll></form><input th:attr="form=|draft-${draft.id}|" name="period" type="hidden" th:value="${selectedPeriod}"><input th:attr="form=|draft-${draft.id}|" name="description" class="form-control form-control-sm" maxlength="160" required th:value="${draft.description}"></td>
                     <td data-label="Importe"><input th:attr="form=|draft-${draft.id}|" name="amount" type="number" min="0" step="0.01" class="form-control form-control-sm" required th:value="${draft.amount}"></td>
                     <td data-label="Tipo"><select th:attr="form=|draft-${draft.id}|" name="expenseType" class="form-select form-select-sm" required><option value="FIXED" th:selected="${draft.expenseType.name() == 'FIXED'}">Fijo</option><option value="VARIABLE" th:selected="${draft.expenseType.name() == 'VARIABLE'}">Variable</option></select></td>
@@ -90,9 +104,9 @@
                     <td data-label="Observaciones"><input th:attr="form=|draft-${draft.id}|" name="notes" class="form-control form-control-sm" maxlength="1000" th:value="${draft.notes}"></td>
                     <td data-label="Acciones" class="d-flex flex-wrap gap-1">
                         <button th:attr="form=|draft-${draft.id}|" class="btn btn-sm btn-outline-primary" type="submit">Guardar</button>
-                        <form th:id="|register-draft-${draft.id}|" th:action="@{/fixed-expenses/drafts/{id}/register(id=${draft.id})}" method="post" data-preserve-scroll></form>
-                        <input th:attr="form=|register-draft-${draft.id}|" type="hidden" name="period" th:value="${selectedPeriod}">
-                        <button th:attr="form=|register-draft-${draft.id}|" class="btn btn-sm btn-primary" type="submit" th:disabled="${draft.movementId != null or draft.amount.signum() == 0}">Confirmar gasto</button>
+                        <button th:attr="form=|draft-${draft.id}|" class="btn btn-sm btn-primary" type="submit"
+                                th:formaction="@{/fixed-expenses/drafts/{id}/register(id=${draft.id})}" formmethod="post"
+                                th:disabled="${draft.movementId != null or draft.amount.signum() == 0}">Confirmar gasto</button>
                         <form th:action="@{/fixed-expenses/drafts/{id}/remove(id=${draft.id})}" method="post" class="d-inline" data-preserve-scroll>
                             <input type="hidden" name="period" th:value="${selectedPeriod}">
                             <button class="btn btn-sm btn-outline-danger" type="submit">Quitar del mes</button>
@@ -104,13 +118,26 @@
                 </tbody>
             </table>
         </div>
-    </section>
+    </details>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:if="${successMessage != null or errorMessage != null}">
     bootstrap.Toast.getOrCreateInstance(document.getElementById('actionToast'), {delay: 4500}).show();
 </script>
 <script>
+    document.querySelectorAll('[data-expense-filter]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const filter = button.dataset.expenseFilter;
+            const rowGroup = button.dataset.filterRows;
+            document.querySelectorAll(`[data-filter-row="${rowGroup}"]`).forEach((row) => {
+                row.hidden = filter !== 'ALL' && row.dataset.expenseType !== filter;
+            });
+            document.querySelectorAll(`[data-filter-rows="${rowGroup}"]`).forEach((filterButton) => {
+                filterButton.classList.toggle('btn-primary', filterButton.dataset.expenseFilter === filter);
+                filterButton.classList.toggle('btn-outline-primary', filterButton.dataset.expenseFilter !== filter);
+            });
+        });
+    });
     document.querySelectorAll('form[data-preserve-scroll]').forEach((form) => {
         form.addEventListener('submit', () => sessionStorage.setItem('fixedExpensesScrollY', String(window.scrollY)));
     });

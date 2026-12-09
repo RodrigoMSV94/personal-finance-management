@@ -15,6 +15,10 @@ public interface FixedExpensePort {
 
     boolean deactivateTemplate(long userId, long templateId);
 
+    boolean deleteTemplate(long userId, long templateId);
+
+    boolean createDraftFromTemplate(long userId, long templateId, YearMonth month);
+
     List<FixedExpenseDraft> draftsForUser(long userId, YearMonth month);
 
     int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType);
@@ -22,6 +26,8 @@ public interface FixedExpensePort {
     int registerAllDrafts(long userId, YearMonth month);
 
     FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft draft);
+
+    Optional<FixedExpenseDraft> confirmDraft(long userId, long draftId, FixedExpenseDraft draft);
 
     boolean removeDraft(long userId, long draftId);
 

@@ -72,6 +72,34 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     }
 
     @Override
+    @Transactional
+    public boolean deleteTemplate(long userId, long templateId) {
+        return templates.findByIdAndUserId(templateId, userId).map(template -> {
+            for (FixedExpenseDraftJpaEntity draft : drafts.findByTemplateIdAndUserId(templateId, userId)) {
+                draft.setTemplate(null);
+            }
+            drafts.flush();
+            templates.delete(template);
+            return true;
+        }).orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public boolean createDraftFromTemplate(long userId, long templateId, YearMonth month) {
+        Optional<FixedExpenseTemplateJpaEntity> found = templates.findByIdAndUserId(templateId, userId)
+                .filter(FixedExpenseTemplateJpaEntity::isActive);
+        if (found.isEmpty() || drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
+                userId, templateId, month.getYear(), month.getMonthValue())) {
+            return false;
+        }
+        FixedExpenseTemplateJpaEntity template = found.get();
+        createDraft(userId, month, template, template.getCategory(), template.getDescription(),
+                template.getAmount(), template.getExpenseType(), template.getPaymentMethod(), template.getNotes());
+        return true;
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<FixedExpenseDraft> draftsForUser(long userId, YearMonth month) {
         return drafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(
@@ -89,7 +117,8 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         Set<Long> copiedTemplateIds = new HashSet<>();
         if (!previousMonth.isEmpty()) {
             for (FixedExpenseDraftJpaEntity previous : previousMonth) {
-                if (!previous.getTemplate().isActive() || previous.getExpenseType() != expenseType) {
+                if (previous.getTemplate() == null || !previous.getTemplate().isActive()
+                        || previous.getExpenseType() != expenseType) {
                     continue;
                 }
                 if (drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
@@ -139,6 +168,29 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             movement.setNotes(draft.getNotes());
         }
         return toDraft(drafts.save(draft));
+    }
+
+    @Override
+    @Transactional
+    public Optional<FixedExpenseDraft> confirmDraft(long userId, long draftId, FixedExpenseDraft value) {
+        Optional<FixedExpenseDraftJpaEntity> found = drafts.findByIdAndUserId(draftId, userId);
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        FixedExpenseDraftJpaEntity draft = found.get();
+        if (!draft.isActive()) {
+            throw new IllegalArgumentException("Este borrador ya se quitó del mes.");
+        }
+        if (draft.getMovement() != null) {
+            throw new IllegalArgumentException("Este gasto ya está registrado.");
+        }
+        draft.setCategory(categoryForUser(value.categoryId(), userId));
+        draft.setDescription(value.description().trim());
+        draft.setAmount(value.amount());
+        draft.setExpenseType(value.expenseType());
+        draft.setPaymentMethod(value.paymentMethod());
+        draft.setNotes(blankToNull(value.notes()));
+        return registerDraft(userId, draftId);
     }
 
     @Override
@@ -232,7 +284,8 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     }
 
     private FixedExpenseDraft toDraft(FixedExpenseDraftJpaEntity entity) {
-        return new FixedExpenseDraft(entity.getId(), entity.getTemplate().getId(), entity.getDescription(),
+        return new FixedExpenseDraft(entity.getId(), entity.getTemplate() == null ? null : entity.getTemplate().getId(),
+                entity.getDescription(),
                 entity.getAmount(), entity.getCategory().getId(), entity.getExpenseType(),
                 entity.getPaymentMethod(), entity.getNotes(),
                 entity.getMovement() == null ? null : entity.getMovement().getId());
