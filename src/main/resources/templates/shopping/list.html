@@ -27,7 +27,7 @@
                     <div class="col-12 col-md-3"><label for="new-name" class="form-label">Producto</label><input id="new-name" th:field="*{name}" class="form-control" maxlength="120" required><div class="field-error" th:errors="*{name}"></div></div>
                     <div class="col-6 col-md-1"><label for="new-quantity" class="form-label">Cantidad</label><input id="new-quantity" th:field="*{quantity}" type="number" min="0" step="0.001" class="form-control" required data-new-quantity><div class="field-error" th:errors="*{quantity}"></div></div>
                     <div class="col-6 col-md-2"><label for="new-price" class="form-label">Precio unidad (€)</label><input id="new-price" th:field="*{unitPrice}" type="number" min="0" step="0.01" class="form-control" data-new-price><div class="field-error" th:errors="*{unitPrice}"></div></div>
-                <div class="col-6 col-md-2"><label for="new-store" class="form-label">Tienda</label><input id="new-store" th:field="*{storeName}" class="form-control" maxlength="120"></div>
+                <div class="col-6 col-md-2"><label for="new-store" class="form-label">Tienda</label><input id="new-store" th:field="*{storeName}" class="form-control" maxlength="120" list="store-options"><datalist id="store-options"><option th:each="store : ${stores}" th:value="${store.name}"></option></datalist><a class="small" th:href="@{/stores}">Gestionar tiendas</a></div>
                 <div class="col-6 col-md-3"><label for="new-notes" class="form-label">Observaciones</label><input id="new-notes" th:field="*{notes}" class="form-control" maxlength="500"></div>
                 <div class="col-6 col-md-1"><span class="form-label d-block">Total</span><strong data-new-total>0,00 €</strong></div>
                 <div class="col-6 col-md-1"><button class="btn btn-primary w-100" type="submit">Añadir</button></div>
@@ -54,7 +54,7 @@
                     <td data-label="Cantidad"><input th:attr="form=|item-${item.id}|" name="quantity" type="number" min="0" step="0.001" class="form-control form-control-sm" required th:value="${item.quantity}" data-quantity></td>
                     <td data-label="Precio unidad"><input th:attr="form=|item-${item.id}|" name="unitPrice" type="number" min="0" step="0.01" class="form-control form-control-sm" th:value="${item.unitPrice}" data-unit-price></td>
                     <td class="text-nowrap" data-label="Total"><span data-total th:text="${#numbers.formatDecimal(item.total(), 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</span></td>
-                    <td data-label="Tienda"><input th:attr="form=|item-${item.id}|" name="storeName" class="form-control form-control-sm" maxlength="120" th:value="${item.storeName}"></td>
+                    <td data-label="Tienda"><input th:attr="form=|item-${item.id}|" name="storeName" class="form-control form-control-sm" maxlength="120" list="store-options" th:value="${item.storeName}"></td>
                     <td data-label="Observaciones"><input th:attr="form=|item-${item.id}|" name="notes" class="form-control form-control-sm" maxlength="500" th:value="${item.notes}"></td>
                     <td data-label="Comprado" class="text-center">
                         <input th:attr="form=|item-${item.id}|" type="hidden" name="_purchased" value="on">

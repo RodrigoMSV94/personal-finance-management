@@ -5,6 +5,7 @@ import com.personalfinancemanagement.infrastructure.persistence.CategoryJpaRepos
 import com.personalfinancemanagement.infrastructure.persistence.FixedExpenseDraftJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.FinancialMovementJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.ShoppingListItemJpaRepository;
+import com.personalfinancemanagement.infrastructure.persistence.StoreJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.UserJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,7 @@ class MonthlyPlanningWebFlowTest {
     @Autowired private ShoppingListItemJpaRepository shoppingItems;
     @Autowired private FixedExpenseDraftJpaRepository expenseDrafts;
     @Autowired private FinancialMovementJpaRepository movements;
+    @Autowired private StoreJpaRepository stores;
 
     @Test
     void monthlyShoppingAndExpenseDraftsCanBeSavedAndConfirmedWithoutChangingThePriorMonth() throws Exception {
@@ -64,6 +66,25 @@ class MonthlyPlanningWebFlowTest {
         long userId = users.findByEmailIgnoreCase(email).orElseThrow().getId();
         long expenseCategory = categories.findByUserIdAndMovementTypeAndActiveTrueOrderByName(userId, MovementType.EXPENSE)
                 .get(0).getId();
+
+        mockMvc.perform(post("/stores").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("name", "Mercadona"))
+                .andExpect(status().is3xxRedirection());
+        var store = stores.findByUserIdAndActiveTrueOrderByName(userId).get(0);
+        mockMvc.perform(get("/stores").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Mercadona")));
+        mockMvc.perform(get("/shopping-list").session(session).param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Mercadona")));
+        mockMvc.perform(post("/stores/{id}", store.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("name", "Mercadona"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/stores/{id}", store.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("name", "Mercadona Centro"))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertEquals("Mercadona Centro",
+                stores.findById(store.getId()).orElseThrow().getName());
 
         mockMvc.perform(get("/shopping-list").session(session).param("period", "2026-12"))
                 .andExpect(status().isOk())
@@ -157,5 +178,16 @@ class MonthlyPlanningWebFlowTest {
         org.junit.jupiter.api.Assertions.assertEquals("Compra editada",
                 movements.findById(movement.getId()).orElseThrow().getDescription());
         org.junit.jupiter.api.Assertions.assertEquals(2, movements.count());
+
+        mockMvc.perform(post("/stores/{id}/deactivate", store.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/shopping-list").session(session).param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Mercadona Centro"))));
+        mockMvc.perform(post("/stores").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("name", "Mercadona Centro"))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertTrue(stores.findById(store.getId()).orElseThrow().isActive());
     }
 }

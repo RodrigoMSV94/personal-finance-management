@@ -1,6 +1,8 @@
 package com.personalfinancemanagement.presentation.shopping;
 
 import com.personalfinancemanagement.application.port.CategoryPort;
+import com.personalfinancemanagement.application.port.StorePort.StoreOption;
+import com.personalfinancemanagement.application.store.StoreService;
 import com.personalfinancemanagement.application.shopping.ShoppingListItem;
 import com.personalfinancemanagement.application.shopping.ShoppingListService;
 import com.personalfinancemanagement.domain.movement.MovementType;
@@ -24,11 +26,14 @@ import java.util.List;
 public class ShoppingListController {
     private final ShoppingListService shoppingListService;
     private final CategoryPort categoryPort;
+    private final StoreService storeService;
     private final Clock clock;
 
-    public ShoppingListController(ShoppingListService shoppingListService, CategoryPort categoryPort, Clock clock) {
+    public ShoppingListController(ShoppingListService shoppingListService, CategoryPort categoryPort,
+                                  StoreService storeService, Clock clock) {
         this.shoppingListService = shoppingListService;
         this.categoryPort = categoryPort;
+        this.storeService = storeService;
         this.clock = clock;
     }
 
@@ -40,6 +45,7 @@ public class ShoppingListController {
         model.addAttribute("items", shoppingListService.items(user.id(), month));
         model.addAttribute("itemForm", new ShoppingListItemForm());
         model.addAttribute("expenseCategories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
+        model.addAttribute("stores", storeService.activeFor(user.id()));
         return "shopping/list";
     }
 
@@ -53,6 +59,7 @@ public class ShoppingListController {
             model.addAttribute("selectedPeriod", month);
             model.addAttribute("items", shoppingListService.items(user.id(), month));
             model.addAttribute("expenseCategories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
+            model.addAttribute("stores", storeService.activeFor(user.id()));
             return "shopping/list";
         }
         shoppingListService.save(user.id(), month, form.toItem());
