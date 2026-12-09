@@ -61,8 +61,12 @@
                     <td data-label="Categoría"><select th:attr="form=|template-${template.id}|" name="categoryId" class="form-select form-select-sm" required><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}" th:selected="${category.id == template.categoryId}"></option></select></td>
                     <td data-label="Pago"><select th:attr="form=|template-${template.id}|" name="paymentMethod" class="form-select form-select-sm"><option value="">Sin especificar</option><option value="CASH" th:selected="${template.paymentMethod?.name() == 'CASH'}">Efectivo</option><option value="ABANCA" th:selected="${template.paymentMethod?.name() == 'ABANCA'}">Abanca</option><option value="BBVA" th:selected="${template.paymentMethod?.name() == 'BBVA'}">BBVA</option><option value="CREDIT_CARD" th:selected="${template.paymentMethod?.name() == 'CREDIT_CARD'}">Tarjeta</option><option value="DIRECT_DEBIT" th:selected="${template.paymentMethod?.name() == 'DIRECT_DEBIT'}">Domiciliación</option></select></td>
                     <td data-label="Observaciones"><input th:attr="form=|template-${template.id}|" name="notes" class="form-control form-control-sm" maxlength="1000" th:value="${template.notes}"></td>
-                    <td data-label="Acciones" class="d-flex gap-1">
+                    <td data-label="Acciones" class="d-flex flex-wrap gap-1">
                         <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-primary" type="submit">Guardar</button>
+                        <form th:action="@{/fixed-expenses/templates/{id}/add-to-month(id=${template.id})}" method="post" class="d-inline" data-preserve-scroll>
+                            <input type="hidden" name="period" th:value="${selectedPeriod}">
+                            <button class="btn btn-sm btn-outline-success" type="submit">Añadir a este mes</button>
+                        </form>
                         <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-warning" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/deactivate(id=${template.id})}" formmethod="post" formnovalidate>Desactivar</button>
                         <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-danger" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/delete(id=${template.id})}" formmethod="post" formnovalidate onclick="return confirm('¿Eliminar esta plantilla? Se conservarán los gastos ya creados en meses anteriores.');">Eliminar</button>
                     </td>

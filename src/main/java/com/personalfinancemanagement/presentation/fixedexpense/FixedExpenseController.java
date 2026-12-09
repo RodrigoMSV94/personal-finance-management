@@ -108,6 +108,20 @@ public class FixedExpenseController {
         return redirect(month);
     }
 
+    @PostMapping("/templates/{id}/add-to-month")
+    public String addTemplateToMonth(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                                     @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (fixedExpenseService.createDraftFromTemplate(user.id(), id, month)) {
+            attributes.addFlashAttribute("successMessage",
+                    "Gasto añadido al mes seleccionado desde la plantilla.");
+        } else {
+            attributes.addFlashAttribute("errorMessage",
+                    "Ese gasto ya está en el mes o la plantilla no está disponible.");
+        }
+        return redirectToMonthlyExpenses(month);
+    }
+
     @PostMapping("/drafts/generate/{expenseType}")
     public String generateDrafts(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable ExpenseType expenseType,
                                  @RequestParam String period,

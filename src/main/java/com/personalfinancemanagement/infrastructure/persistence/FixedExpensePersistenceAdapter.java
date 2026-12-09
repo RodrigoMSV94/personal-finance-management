@@ -89,11 +89,20 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     public boolean createDraftFromTemplate(long userId, long templateId, YearMonth month) {
         Optional<FixedExpenseTemplateJpaEntity> found = templates.findByIdAndUserId(templateId, userId)
                 .filter(FixedExpenseTemplateJpaEntity::isActive);
-        if (found.isEmpty() || drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
-                userId, templateId, month.getYear(), month.getMonthValue())) {
+        if (found.isEmpty()) {
             return false;
         }
         FixedExpenseTemplateJpaEntity template = found.get();
+        Optional<FixedExpenseDraftJpaEntity> existing = drafts.findByUserIdAndTemplateIdAndYearAndMonth(
+                userId, templateId, month.getYear(), month.getMonthValue());
+        if (existing.isPresent()) {
+            FixedExpenseDraftJpaEntity draft = existing.get();
+            if (draft.isActive()) {
+                return false;
+            }
+            draft.setActive(true);
+            return true;
+        }
         createDraft(userId, month, template, template.getCategory(), template.getDescription(),
                 template.getAmount(), template.getExpenseType(), template.getPaymentMethod(), template.getNotes());
         return true;
