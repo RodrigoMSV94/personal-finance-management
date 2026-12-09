@@ -4,6 +4,7 @@ import com.personalfinancemanagement.application.fixedexpense.FixedExpenseDraft;
 import com.personalfinancemanagement.application.fixedexpense.FixedExpenseService;
 import com.personalfinancemanagement.application.fixedexpense.FixedExpenseTemplate;
 import com.personalfinancemanagement.application.port.CategoryPort;
+import com.personalfinancemanagement.domain.movement.ExpenseType;
 import com.personalfinancemanagement.domain.movement.MovementType;
 import com.personalfinancemanagement.infrastructure.security.AuthenticatedUser;
 import jakarta.validation.Valid;
@@ -92,14 +93,16 @@ public class FixedExpenseController {
         return redirect(month);
     }
 
-    @PostMapping("/drafts/generate")
-    public String generateDrafts(@AuthenticationPrincipal AuthenticatedUser user, @RequestParam String period,
+    @PostMapping("/drafts/generate/{expenseType}")
+    public String generateDrafts(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable ExpenseType expenseType,
+                                 @RequestParam String period,
                                  RedirectAttributes attributes) {
         YearMonth month = parseMonth(period, attributes);
-        int created = fixedExpenseService.prepareDrafts(user.id(), month);
+        int created = fixedExpenseService.prepareDrafts(user.id(), month, expenseType);
+        String label = expenseType == ExpenseType.FIXED ? "fijos" : "variables";
         attributes.addFlashAttribute(created == 0 ? "errorMessage" : "successMessage",
-                created == 0 ? "No hay nuevas plantillas para copiar en este mes." :
-                        "Se crearon " + created + " borradores; revísalos antes de registrarlos.");
+                created == 0 ? "No hay nuevos gastos " + label + " para copiar en este mes." :
+                        "Se crearon " + created + " borradores de gastos " + label + "; revísalos antes de registrarlos.");
         return redirect(month);
     }
 

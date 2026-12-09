@@ -39,8 +39,9 @@ public class FixedExpenseService {
     }
 
     @Transactional
-    public int prepareDrafts(long userId, YearMonth month) {
-        return fixedExpensePort.prepareDrafts(userId, month);
+    public int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType) {
+        validateType(expenseType);
+        return fixedExpensePort.prepareDrafts(userId, month, expenseType);
     }
 
     @Transactional

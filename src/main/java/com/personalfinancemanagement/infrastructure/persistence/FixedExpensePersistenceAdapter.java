@@ -81,7 +81,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
 
     @Override
     @Transactional
-    public int prepareDrafts(long userId, YearMonth month) {
+    public int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType) {
         List<FixedExpenseDraftJpaEntity> previousMonth =
                 drafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(userId, month.minusMonths(1).getYear(),
                         month.minusMonths(1).getMonthValue());
@@ -89,7 +89,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         Set<Long> copiedTemplateIds = new HashSet<>();
         if (!previousMonth.isEmpty()) {
             for (FixedExpenseDraftJpaEntity previous : previousMonth) {
-                if (!previous.getTemplate().isActive()) {
+                if (!previous.getTemplate().isActive() || previous.getExpenseType() != expenseType) {
                     continue;
                 }
                 if (drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
@@ -103,7 +103,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             }
         }
         for (FixedExpenseTemplateJpaEntity template : templates.findByUserIdAndActiveTrueOrderByDescription(userId)) {
-            if (copiedTemplateIds.contains(template.getId()) ||
+            if (template.getExpenseType() != expenseType || copiedTemplateIds.contains(template.getId()) ||
                     drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
                             userId, template.getId(), month.getYear(), month.getMonthValue())) {
                 continue;

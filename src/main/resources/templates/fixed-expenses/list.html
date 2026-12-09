@@ -57,8 +57,11 @@
     </section>
     <section class="panel-card">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div><h2 class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span></h2><p class="text-secondary mb-0">Los gastos del mes anterior se copian como borradores independientes. Ajusta importe, tipo y forma de pago sin alterar el mes anterior. Usa «Quitar del mes» para excluir un borrador solo de este mes.</p></div>
-            <form th:action="@{/fixed-expenses/drafts/generate}" method="post"><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos del mes anterior</button></form>
+            <div><h2 class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span></h2><p class="text-secondary mb-0">Reutiliza fijos y variables por separado; se crean borradores independientes que puedes editar sin alterar el mes anterior. Usa «Quitar del mes» para excluir un borrador solo de este mes.</p></div>
+            <div class="d-flex flex-wrap gap-2">
+                <form th:action="@{/fixed-expenses/drafts/generate/FIXED}" method="post"><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos fijos</button></form>
+                <form th:action="@{/fixed-expenses/drafts/generate/VARIABLE}" method="post"><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos variables</button></form>
+            </div>
         </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0">

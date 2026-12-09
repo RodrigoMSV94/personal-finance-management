@@ -134,9 +134,14 @@ class MonthlyPlanningWebFlowTest {
                         .param("period", "2026-12").param("description", "Seguro coche").param("amount", "30.00")
                         .param("expenseType", "FIXED").param("categoryId", Long.toString(expenseCategory)))
                 .andExpect(status().is3xxRedirection());
-        mockMvc.perform(post("/fixed-expenses/drafts/generate").session(session)
+        mockMvc.perform(post("/fixed-expenses/drafts/generate/FIXED").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
                 .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/fixed-expenses/drafts/generate/VARIABLE").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertEquals(2,
+                expenseDrafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(userId, 2026, 12).size());
         mockMvc.perform(get("/fixed-expenses").session(session).param("period", "2026-12"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Gastos de")))
@@ -159,7 +164,7 @@ class MonthlyPlanningWebFlowTest {
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
                 .andExpect(status().is3xxRedirection());
         org.junit.jupiter.api.Assertions.assertEquals(movementCountBeforeRemovedDraftRegistration, movements.count());
-        mockMvc.perform(post("/fixed-expenses/drafts/generate").session(session)
+        mockMvc.perform(post("/fixed-expenses/drafts/generate/FIXED").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
                 .andExpect(status().is3xxRedirection());
         org.junit.jupiter.api.Assertions.assertTrue(expenseDrafts
@@ -174,7 +179,7 @@ class MonthlyPlanningWebFlowTest {
         mockMvc.perform(post("/fixed-expenses/drafts/{id}/register", draft.getId()).session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
                 .andExpect(status().is3xxRedirection());
-        mockMvc.perform(post("/fixed-expenses/drafts/generate").session(session)
+        mockMvc.perform(post("/fixed-expenses/drafts/generate/VARIABLE").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2027-01"))
                 .andExpect(status().is3xxRedirection());
         var januaryDraft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2027, 1).get(0);
