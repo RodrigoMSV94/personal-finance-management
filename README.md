@@ -2,7 +2,7 @@
 
 Aplicación web para registrar ingresos y gastos personales con privacidad por cuenta, resumen mensual y visualización de datos. El proyecto utiliza Java 21, Spring Boot 3.3.5, Maven, Spring MVC, Thymeleaf, PostgreSQL y Liquibase.
 
-> **Estado del producto:** la aplicación permite registrar y editar ingresos y gastos propios, consultar movimientos y agregados mensuales, planificar compras por mes e importar filas desde una hoja de cálculo. También permite reutilizar gastos fijos y variables entre meses como borradores editables antes de contabilizarlos. Préstamos, presupuestos, recurrencias automáticas y administración de categorías/establecimientos todavía no tienen casos de uso completos.
+> **Estado del producto:** la aplicación permite registrar y editar ingresos y gastos propios, consultar movimientos y agregados mensuales, planificar compras por mes e importar filas desde una hoja de cálculo. También permite reutilizar gastos fijos y variables entre meses como borradores editables antes de contabilizarlos, y registrar préstamos personales con su monto, número de cuotas y datos de la persona.
 
 ## Arquitectura
 
@@ -52,6 +52,7 @@ Liquibase aplica las migraciones al iniciar. Hibernate está configurado en modo
 - En **Lista mensual**, cada mes tiene su propia lista de productos con cantidad, precio por unidad, total calculado, tienda y observaciones. Puedes copiar filas tabuladas desde Google Sheets para importarlas; el total se calcula como cantidad × precio unitario. Marca los productos comprados y usa **Registrar compras marcadas como gasto** solo si quieres incorporarlos también al registro financiero.
 - En **Tiendas**, administra tu lista personal de supermercados y comercios; sus nombres aparecen como sugerencias al completar productos. Desactivar una tienda no cambia las listas anteriores.
 - En **Gastos fijos**, guarda plantillas de gastos fijos y variables. Para preparar un mes, puedes reutilizar los gastos fijos y los variables por separado: se crean borradores independientes, que puedes modificar o quitar de ese mes sin cambiar el mes anterior ni la plantilla. Cada borrador se convierte en gasto real únicamente al pulsar **Confirmar gasto**.
+- En **Préstamos**, registra si prestaste dinero o te lo prestaron, la persona, descripción, monto, número de cuotas, fecha y notas. Puedes editar los datos de cada préstamo; los préstamos son privados de tu cuenta.
 - El formulario de inicio de sesión incluye **Mostrar/Ocultar** para revisar la contraseña antes de enviarla.
 
 ## Pruebas y compilación

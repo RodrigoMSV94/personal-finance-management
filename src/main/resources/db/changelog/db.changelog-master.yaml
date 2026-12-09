@@ -27,3 +27,10 @@ databaseChangeLog:
         - sqlFile:
             path: db/changelog/changes/004-removable-monthly-expense-drafts.sql
             relativeToChangelogFile: false
+  - changeSet:
+      id: 005-loan-installment-count
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/005-loan-installment-count.sql
+            relativeToChangelogFile: false

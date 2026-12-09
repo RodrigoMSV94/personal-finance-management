@@ -4,6 +4,7 @@ import com.personalfinancemanagement.domain.movement.MovementType;
 import com.personalfinancemanagement.infrastructure.persistence.CategoryJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.FixedExpenseDraftJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.FinancialMovementJpaRepository;
+import com.personalfinancemanagement.infrastructure.persistence.LoanJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.ShoppingListItemJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.StoreJpaRepository;
 import com.personalfinancemanagement.infrastructure.persistence.UserJpaRepository;
@@ -40,6 +41,7 @@ class MonthlyPlanningWebFlowTest {
     @Autowired private FixedExpenseDraftJpaRepository expenseDrafts;
     @Autowired private FinancialMovementJpaRepository movements;
     @Autowired private StoreJpaRepository stores;
+    @Autowired private LoanJpaRepository loans;
 
     @Test
     void monthlyShoppingAndExpenseDraftsCanBeSavedAndConfirmedWithoutChangingThePriorMonth() throws Exception {
@@ -66,6 +68,31 @@ class MonthlyPlanningWebFlowTest {
         long userId = users.findByEmailIgnoreCase(email).orElseThrow().getId();
         long expenseCategory = categories.findByUserIdAndMovementTypeAndActiveTrueOrderByName(userId, MovementType.EXPENSE)
                 .get(0).getId();
+
+        mockMvc.perform(get("/loans").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Préstamos")));
+        mockMvc.perform(post("/loans").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("direction", "LENT").param("personName", "Ana")
+                        .param("description", "Préstamo para viaje").param("amount", "600.00")
+                        .param("installments", "6").param("loanDate", "2026-11-15")
+                        .param("notes", "Devolver en seis meses"))
+                .andExpect(status().is3xxRedirection());
+        var loan = loans.findByUserIdOrderByLoanDateDescIdDesc(userId).get(0);
+        org.junit.jupiter.api.Assertions.assertEquals(6, loan.getInstallments());
+        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("600.00"), loan.getAmount());
+        org.junit.jupiter.api.Assertions.assertEquals("2026-11-15", loan.getLoanDate().toString());
+        mockMvc.perform(post("/loans/{id}", loan.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("direction", "BORROWED").param("personName", "Ana")
+                        .param("description", "Préstamo actualizado").param("amount", "500.00")
+                        .param("installments", "5").param("loanDate", "2026-11-15").param("notes", "Actualizado"))
+                .andExpect(status().is3xxRedirection());
+        var updatedLoan = loans.findById(loan.getId()).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals("BORROWED", updatedLoan.getDirection().name());
+        org.junit.jupiter.api.Assertions.assertEquals("Préstamo actualizado", updatedLoan.getDescription());
+        org.junit.jupiter.api.Assertions.assertEquals(5, updatedLoan.getInstallments());
 
         mockMvc.perform(post("/stores").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("name", "Mercadona"))
