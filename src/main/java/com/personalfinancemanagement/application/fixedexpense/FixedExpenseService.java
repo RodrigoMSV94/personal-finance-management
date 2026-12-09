@@ -45,6 +45,11 @@ public class FixedExpenseService {
     }
 
     @Transactional
+    public int registerAllDrafts(long userId, YearMonth month) {
+        return fixedExpensePort.registerAllDrafts(userId, month);
+    }
+
+    @Transactional
     public FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft draft) {
         validateType(draft.expenseType());
         return fixedExpensePort.updateDraft(userId, draftId, draft);

@@ -19,6 +19,8 @@ public interface FixedExpensePort {
 
     int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType);
 
+    int registerAllDrafts(long userId, YearMonth month);
+
     FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft draft);
 
     boolean removeDraft(long userId, long draftId);

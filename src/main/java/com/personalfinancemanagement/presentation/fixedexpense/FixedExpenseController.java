@@ -131,11 +131,22 @@ public class FixedExpenseController {
                               @RequestParam String period, RedirectAttributes attributes) {
         YearMonth month = parseMonth(period, attributes);
         if (fixedExpenseService.removeDraft(user.id(), id)) {
-            attributes.addFlashAttribute("successMessage", "Gasto quitado de este mes.");
+            attributes.addFlashAttribute("successMessage", "Gasto quitado del mes; el movimiento registrado se conserva.");
         } else {
-            attributes.addFlashAttribute("errorMessage", "No se encontró el borrador o ya está registrado.");
+            attributes.addFlashAttribute("errorMessage", "No se encontró el gasto de este mes.");
         }
         return redirect(month);
+    }
+
+    @PostMapping("/drafts/register-all")
+    public String registerAllDrafts(@AuthenticationPrincipal AuthenticatedUser user, @RequestParam String period,
+                                    RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        int registered = fixedExpenseService.registerAllDrafts(user.id(), month);
+        attributes.addFlashAttribute(registered == 0 ? "errorMessage" : "successMessage",
+                registered == 0 ? "No hay gastos pendientes con un importe mayor que 0 €." :
+                        "Se confirmaron " + registered + (registered == 1 ? " gasto." : " gastos."));
+        return redirectToMonthlyExpenses(month);
     }
 
     @PostMapping("/drafts/{id}/register")
@@ -147,15 +158,15 @@ public class FixedExpenseController {
                     .map(draft -> {
                         attributes.addFlashAttribute(draft.movementId() == null ? "errorMessage" : "successMessage",
                                 draft.movementId() == null ? "No se pudo registrar el gasto." : "Gasto registrado.");
-                        return redirect(month);
+                        return redirectToMonthlyExpenses(month);
                     })
                     .orElseGet(() -> {
                         attributes.addFlashAttribute("errorMessage", "No se encontró el borrador.");
-                        return redirect(month);
+                        return redirectToMonthlyExpenses(month);
                     });
         } catch (IllegalArgumentException exception) {
             attributes.addFlashAttribute("errorMessage", exception.getMessage());
-            return redirect(month);
+            return redirectToMonthlyExpenses(month);
         }
     }
 
@@ -166,6 +177,10 @@ public class FixedExpenseController {
 
     private String redirect(YearMonth month) {
         return "redirect:/fixed-expenses?period=" + month;
+    }
+
+    private String redirectToMonthlyExpenses(YearMonth month) {
+        return redirect(month) + "#monthly-expenses";
     }
 
     private YearMonth parseMonth(String period, Model model) {

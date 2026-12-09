@@ -123,15 +123,21 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         if (!draft.isActive()) {
             throw new IllegalArgumentException("Este borrador ya se quitó del mes.");
         }
-        if (draft.getMovement() != null) {
-            throw new IllegalArgumentException("Este gasto ya está registrado y no se puede editar.");
-        }
         draft.setCategory(categoryForUser(value.categoryId(), userId));
         draft.setDescription(value.description().trim());
         draft.setAmount(value.amount());
         draft.setExpenseType(value.expenseType());
         draft.setPaymentMethod(value.paymentMethod());
         draft.setNotes(blankToNull(value.notes()));
+        if (draft.getMovement() != null) {
+            FinancialMovementJpaEntity movement = draft.getMovement();
+            movement.setCategory(draft.getCategory());
+            movement.setDescription(draft.getDescription());
+            movement.setAmount(draft.getAmount());
+            movement.setExpenseType(draft.getExpenseType());
+            movement.setPaymentMethod(draft.getPaymentMethod());
+            movement.setNotes(draft.getNotes());
+        }
         return toDraft(drafts.save(draft));
     }
 
@@ -139,12 +145,28 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     @Transactional
     public boolean removeDraft(long userId, long draftId) {
         return drafts.findByIdAndUserId(draftId, userId).map(draft -> {
-            if (draft.getMovement() != null || !draft.isActive()) {
+            if (!draft.isActive()) {
                 return false;
             }
             draft.setActive(false);
             return true;
         }).orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public int registerAllDrafts(long userId, YearMonth month) {
+        List<FixedExpenseDraftJpaEntity> monthDrafts = drafts
+                .findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(
+                        userId, month.getYear(), month.getMonthValue());
+        int registered = 0;
+        for (FixedExpenseDraftJpaEntity draft : monthDrafts) {
+            if (draft.getMovement() == null && draft.getAmount().signum() > 0) {
+                registerDraft(userId, draft.getId());
+                registered++;
+            }
+        }
+        return registered;
     }
 
     @Override

@@ -161,21 +161,28 @@ class MonthlyPlanningWebFlowTest {
                         .param("period", "2026-12").param("description", "Seguro coche").param("amount", "30.00")
                         .param("expenseType", "FIXED").param("categoryId", Long.toString(expenseCategory)))
                 .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/fixed-expenses/templates").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("description", "Gasto adicional").param("amount", "12.00")
+                        .param("expenseType", "VARIABLE").param("categoryId", Long.toString(expenseCategory)))
+                .andExpect(status().is3xxRedirection());
         mockMvc.perform(post("/fixed-expenses/drafts/generate/FIXED").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
                 .andExpect(status().is3xxRedirection());
         mockMvc.perform(post("/fixed-expenses/drafts/generate/VARIABLE").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
                 .andExpect(status().is3xxRedirection());
-        org.junit.jupiter.api.Assertions.assertEquals(2,
+        org.junit.jupiter.api.Assertions.assertEquals(3,
                 expenseDrafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(userId, 2026, 12).size());
         mockMvc.perform(get("/fixed-expenses").session(session).param("period", "2026-12"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Gastos de")))
                 .andExpect(content().string(containsString("Seguro coche")));
 
-        var draft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).get(0);
-        var removableDraft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).stream()
+        var decemberDrafts = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12);
+        var draft = decemberDrafts.stream()
+                .filter(row -> row.getDescription().equals("Luz")).findFirst().orElseThrow();
+        var removableDraft = decemberDrafts.stream()
                 .filter(row -> row.getDescription().equals("Seguro coche")).findFirst().orElseThrow();
         mockMvc.perform(post("/fixed-expenses/drafts/{id}/remove", removableDraft.getId()).session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
@@ -205,11 +212,19 @@ class MonthlyPlanningWebFlowTest {
                 .andExpect(status().is3xxRedirection());
         mockMvc.perform(post("/fixed-expenses/drafts/{id}/register", draft.getId()).session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/fixed-expenses?period=2026-12#monthly-expenses"))
+                .andExpect(flash().attribute("successMessage", "Gasto registrado."));
+        mockMvc.perform(get("/fixed-expenses").session(session).param("period", "2026-12")
+                        .flashAttr("successMessage", "Gasto registrado."))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Gasto registrado.")))
+                .andExpect(content().string(containsString("actionToast")));
         mockMvc.perform(post("/fixed-expenses/drafts/generate/VARIABLE").session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2027-01"))
                 .andExpect(status().is3xxRedirection());
-        var januaryDraft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2027, 1).get(0);
+        var januaryDraft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2027, 1).stream()
+                .filter(row -> row.getDescription().equals("Luz")).findFirst().orElseThrow();
         org.junit.jupiter.api.Assertions.assertEquals(new java.math.BigDecimal("50.00"), januaryDraft.getAmount());
         mockMvc.perform(post("/fixed-expenses/drafts/{id}", januaryDraft.getId()).session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf())
@@ -218,7 +233,8 @@ class MonthlyPlanningWebFlowTest {
                         .param("categoryId", Long.toString(expenseCategory)).param("paymentMethod", "ABANCA"))
                 .andExpect(status().is3xxRedirection());
         org.junit.jupiter.api.Assertions.assertEquals(new java.math.BigDecimal("50.00"),
-                expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).get(0).getAmount());
+                expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).stream()
+                        .filter(row -> row.getDescription().equals("Luz")).findFirst().orElseThrow().getAmount());
         mockMvc.perform(get("/movements").session(session).param("period", "2026-12"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Editar")));
@@ -238,6 +254,31 @@ class MonthlyPlanningWebFlowTest {
         org.junit.jupiter.api.Assertions.assertEquals("Compra editada",
                 movements.findById(movement.getId()).orElseThrow().getDescription());
         org.junit.jupiter.api.Assertions.assertEquals(2, movements.count());
+
+        mockMvc.perform(post("/fixed-expenses/drafts/register-all").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/fixed-expenses?period=2026-12#monthly-expenses"))
+                .andExpect(flash().attribute("successMessage", "Se confirmaron 1 gasto."));
+        var additionalDraft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).stream()
+                .filter(row -> row.getDescription().equals("Gasto adicional")).findFirst().orElseThrow();
+        long additionalMovementId = additionalDraft.getMovement().getId();
+        mockMvc.perform(post("/fixed-expenses/drafts/{id}", additionalDraft.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("description", "Gasto editado")
+                        .param("amount", "15.00").param("expenseType", "VARIABLE")
+                        .param("categoryId", Long.toString(expenseCategory)).param("paymentMethod", "BBVA")
+                        .param("notes", "Editado luego de confirmar"))
+                .andExpect(status().is3xxRedirection());
+        var updatedMovement = movements.findById(additionalMovementId).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals("Gasto editado", updatedMovement.getDescription());
+        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("15.00"), updatedMovement.getAmount());
+        long movementCountBeforeUnlisting = movements.count();
+        mockMvc.perform(post("/fixed-expenses/drafts/{id}/remove", additionalDraft.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertEquals(movementCountBeforeUnlisting, movements.count());
+        org.junit.jupiter.api.Assertions.assertTrue(expenseDrafts.findById(additionalDraft.getId()).orElseThrow().getMovement() != null);
 
         mockMvc.perform(post("/stores/{id}/deactivate", store.getId()).session(session)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
