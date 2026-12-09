@@ -41,3 +41,10 @@ databaseChangeLog:
         - sqlFile:
             path: db/changelog/changes/006-preserve-expense-drafts-after-template-deletion.sql
             relativeToChangelogFile: false
+  - changeSet:
+      id: 007-fixed-income-and-expense-data
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/007-fixed-income-and-expense-data.sql
+            relativeToChangelogFile: false

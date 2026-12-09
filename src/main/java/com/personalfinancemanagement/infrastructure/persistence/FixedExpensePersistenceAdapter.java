@@ -12,10 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Component
 class FixedExpensePersistenceAdapter implements FixedExpensePort {
@@ -52,9 +50,10 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             entity = templates.findByIdAndUserId(template.id(), userId)
                     .orElseThrow(() -> new IllegalArgumentException("No se encontró el gasto fijo."));
         }
-        entity.setCategory(categoryForUser(template.categoryId(), userId));
+        entity.setCategory(categoryForUser(template.categoryId(), userId, template.movementType()));
         entity.setDescription(template.description().trim());
         entity.setAmount(template.amount());
+        entity.setMovementType(template.movementType());
         entity.setExpenseType(template.expenseType());
         entity.setPaymentMethod(template.paymentMethod());
         entity.setNotes(blankToNull(template.notes()));
@@ -94,36 +93,17 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
 
     @Override
     @Transactional
-    public int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType) {
-        List<FixedExpenseDraftJpaEntity> previousMonth =
-                drafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(userId, month.minusMonths(1).getYear(),
-                        month.minusMonths(1).getMonthValue());
+    public int prepareDrafts(long userId, YearMonth month, MovementType movementType, ExpenseType expenseType) {
         int created = 0;
-        Set<Long> copiedTemplateIds = new HashSet<>();
-        if (!previousMonth.isEmpty()) {
-            for (FixedExpenseDraftJpaEntity previous : previousMonth) {
-                if (previous.getTemplate() == null || !previous.getTemplate().isActive()
-                        || previous.getExpenseType() != expenseType) {
-                    continue;
-                }
-                if (drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
-                        userId, previous.getTemplate().getId(), month.getYear(), month.getMonthValue())) {
-                    continue;
-                }
-                createDraft(userId, month, previous.getTemplate(), previous.getCategory(), previous.getDescription(),
-                        previous.getAmount(), previous.getExpenseType(), previous.getPaymentMethod(), previous.getNotes());
-                copiedTemplateIds.add(previous.getTemplate().getId());
-                created++;
-            }
-        }
         for (FixedExpenseTemplateJpaEntity template : templates.findByUserIdAndActiveTrueOrderByDescription(userId)) {
-            if (template.getExpenseType() != expenseType || copiedTemplateIds.contains(template.getId()) ||
-                    drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
+            if (template.getMovementType() != movementType || template.getExpenseType() != expenseType
+                    || drafts.existsByUserIdAndTemplateIdAndYearAndMonth(
                             userId, template.getId(), month.getYear(), month.getMonthValue())) {
                 continue;
             }
             createDraft(userId, month, template, template.getCategory(), template.getDescription(),
-                    template.getAmount(), template.getExpenseType(), template.getPaymentMethod(), template.getNotes());
+                    template.getAmount(), template.getMovementType(), template.getExpenseType(),
+                    template.getPaymentMethod(), template.getNotes());
             created++;
         }
         return created;
@@ -137,9 +117,10 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         if (!draft.isActive()) {
             throw new IllegalArgumentException("Este borrador ya se quitó del mes.");
         }
-        draft.setCategory(categoryForUser(value.categoryId(), userId));
+        draft.setCategory(categoryForUser(value.categoryId(), userId, value.movementType()));
         draft.setDescription(value.description().trim());
         draft.setAmount(value.amount());
+        draft.setMovementType(value.movementType());
         draft.setExpenseType(value.expenseType());
         draft.setPaymentMethod(value.paymentMethod());
         draft.setNotes(blankToNull(value.notes()));
@@ -148,6 +129,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             movement.setCategory(draft.getCategory());
             movement.setDescription(draft.getDescription());
             movement.setAmount(draft.getAmount());
+            movement.setMovementType(draft.getMovementType());
             movement.setExpenseType(draft.getExpenseType());
             movement.setPaymentMethod(draft.getPaymentMethod());
             movement.setNotes(draft.getNotes());
@@ -167,11 +149,12 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             throw new IllegalArgumentException("Este borrador ya se quitó del mes.");
         }
         if (draft.getMovement() != null) {
-            throw new IllegalArgumentException("Este gasto ya está registrado.");
+            throw new IllegalArgumentException("Este movimiento ya está registrado.");
         }
-        draft.setCategory(categoryForUser(value.categoryId(), userId));
+        draft.setCategory(categoryForUser(value.categoryId(), userId, value.movementType()));
         draft.setDescription(value.description().trim());
         draft.setAmount(value.amount());
+        draft.setMovementType(value.movementType());
         draft.setExpenseType(value.expenseType());
         draft.setPaymentMethod(value.paymentMethod());
         draft.setNotes(blankToNull(value.notes()));
@@ -219,10 +202,10 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         }
         if (draft.getMovement() == null) {
             if (draft.getAmount().signum() <= 0) {
-                throw new IllegalArgumentException("Un importe de 0 € no se puede registrar como gasto.");
+                throw new IllegalArgumentException("Un importe de 0 € no se puede registrar como movimiento.");
             }
             FinancialMovement movement = new FinancialMovement(null, userId, draft.getCategory().getId(),
-                    draft.getDescription(), draft.getAmount(), MovementType.EXPENSE,
+                    draft.getDescription(), draft.getAmount(), draft.getMovementType(),
                     YearMonth.of(draft.getYear(), draft.getMonth()).atEndOfMonth(),
                     draft.getPaymentMethod(), draft.getExpenseType(), false, draft.getNotes());
             FinancialMovementJpaEntity entity = new FinancialMovementJpaEntity();
@@ -242,7 +225,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
 
     private void createDraft(long userId, YearMonth month, FixedExpenseTemplateJpaEntity template,
                              CategoryJpaEntity category, String description, BigDecimal amount,
-                             ExpenseType expenseType,
+                             MovementType movementType, ExpenseType expenseType,
                              PaymentMethod paymentMethod, String notes) {
         FixedExpenseDraftJpaEntity draft = new FixedExpenseDraftJpaEntity();
         draft.setUser(users.getReferenceById(userId));
@@ -252,26 +235,28 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         draft.setMonth(month.getMonthValue());
         draft.setDescription(description);
         draft.setAmount(amount);
+        draft.setMovementType(movementType);
         draft.setExpenseType(expenseType);
         draft.setPaymentMethod(paymentMethod);
         draft.setNotes(notes);
         drafts.save(draft);
     }
 
-    private CategoryJpaEntity categoryForUser(long categoryId, long userId) {
-        return categories.findByIdAndUserIdAndMovementTypeAndActiveTrue(categoryId, userId, MovementType.EXPENSE)
-                .orElseThrow(() -> new IllegalArgumentException("Selecciona una categoría de gasto válida."));
+    private CategoryJpaEntity categoryForUser(long categoryId, long userId, MovementType movementType) {
+        return categories.findByIdAndUserIdAndMovementTypeAndActiveTrue(categoryId, userId, movementType)
+                .orElseThrow(() -> new IllegalArgumentException("Selecciona una categoría válida para este movimiento."));
     }
 
     private FixedExpenseTemplate toTemplate(FixedExpenseTemplateJpaEntity entity) {
         return new FixedExpenseTemplate(entity.getId(), entity.getDescription(), entity.getAmount(),
-                entity.getCategory().getId(), entity.getExpenseType(), entity.getPaymentMethod(), entity.getNotes());
+                entity.getCategory().getId(), entity.getMovementType(), entity.getExpenseType(),
+                entity.getPaymentMethod(), entity.getNotes());
     }
 
     private FixedExpenseDraft toDraft(FixedExpenseDraftJpaEntity entity) {
         return new FixedExpenseDraft(entity.getId(), entity.getTemplate() == null ? null : entity.getTemplate().getId(),
                 entity.getDescription(),
-                entity.getAmount(), entity.getCategory().getId(), entity.getExpenseType(),
+                entity.getAmount(), entity.getCategory().getId(), entity.getMovementType(), entity.getExpenseType(),
                 entity.getPaymentMethod(), entity.getNotes(),
                 entity.getMovement() == null ? null : entity.getMovement().getId());
     }

@@ -3,6 +3,7 @@ package com.personalfinancemanagement.application.port;
 import com.personalfinancemanagement.application.fixedexpense.FixedExpenseDraft;
 import com.personalfinancemanagement.application.fixedexpense.FixedExpenseTemplate;
 import com.personalfinancemanagement.domain.movement.ExpenseType;
+import com.personalfinancemanagement.domain.movement.MovementType;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -19,7 +20,7 @@ public interface FixedExpensePort {
 
     List<FixedExpenseDraft> draftsForUser(long userId, YearMonth month);
 
-    int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType);
+    int prepareDrafts(long userId, YearMonth month, MovementType movementType, ExpenseType expenseType);
 
     int registerAllDrafts(long userId, YearMonth month);
 

@@ -1,6 +1,7 @@
 package com.personalfinancemanagement.presentation.fixedexpense;
 
 import com.personalfinancemanagement.domain.movement.ExpenseType;
+import com.personalfinancemanagement.domain.movement.MovementType;
 import com.personalfinancemanagement.domain.movement.PaymentMethod;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -20,8 +21,9 @@ public class FixedExpenseForm {
     private BigDecimal amount;
     @NotNull
     private Long categoryId;
-    @NotNull
     private ExpenseType expenseType = ExpenseType.FIXED;
+    @NotNull
+    private MovementType movementType = MovementType.EXPENSE;
     private PaymentMethod paymentMethod;
     @Size(max = 1000)
     private String notes;
@@ -34,6 +36,8 @@ public class FixedExpenseForm {
     public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     public ExpenseType getExpenseType() { return expenseType; }
     public void setExpenseType(ExpenseType expenseType) { this.expenseType = expenseType; }
+    public MovementType getMovementType() { return movementType; }
+    public void setMovementType(MovementType movementType) { this.movementType = movementType; }
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
     public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
     public String getNotes() { return notes; }

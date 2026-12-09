@@ -2,6 +2,7 @@ package com.personalfinancemanagement.infrastructure.persistence;
 
 import jakarta.persistence.*;
 import com.personalfinancemanagement.domain.movement.ExpenseType;
+import com.personalfinancemanagement.domain.movement.MovementType;
 import com.personalfinancemanagement.domain.movement.PaymentMethod;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,7 +30,10 @@ public class FixedExpenseTemplateJpaEntity {
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal amount;
     @Enumerated(EnumType.STRING)
-    @Column(name = "expense_type", nullable = false, length = 16)
+    @Column(name = "movement_type", nullable = false, length = 10)
+    private MovementType movementType = MovementType.EXPENSE;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "expense_type", length = 16)
     private ExpenseType expenseType;
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_method", length = 24)

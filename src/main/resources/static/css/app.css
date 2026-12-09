@@ -80,3 +80,180 @@ a { color: var(--brand); }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+:root {
+    --ink: #17213d;
+    --muted: #64708c;
+    --surface: rgb(255 255 255 / 92%);
+    --canvas: #f3f6ff;
+    --line: #e0e7f5;
+    --brand: #635bff;
+    --positive: #078b77;
+    --negative: #d84f79;
+    --cyan: #51d9e8;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 12% 0%, rgb(99 91 255 / 10%), transparent 34rem),
+        radial-gradient(ellipse at 90% 14%, rgb(81 217 232 / 10%), transparent 30rem),
+        var(--canvas);
+}
+
+.app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: linear-gradient(110deg, #151d3c, #222b55 68%, #26366a);
+    border-bottom: 1px solid rgb(112 144 255 / 22%);
+    box-shadow: 0 12px 32px rgb(22 31 71 / 16%);
+}
+
+.navbar-brand, .navbar-brand:hover { color: #f5f7ff; }
+.navbar-brand { letter-spacing: -.04em; }
+.brand-mark {
+    color: #101935;
+    background: linear-gradient(135deg, #58e3dd, #a4f5d2);
+    box-shadow: 0 0 22px rgb(81 217 232 / 30%);
+}
+.app-nav .nav-link {
+    position: relative;
+    margin: 0 .12rem;
+    padding-inline: .62rem !important;
+    color: #c4cce5;
+    font-size: .9rem;
+    transition: color .18s ease, background .18s ease;
+}
+.app-nav .nav-link:hover, .app-nav .nav-link:focus-visible {
+    color: #fff;
+    background: rgb(255 255 255 / 8%);
+    border-radius: 9px;
+}
+.app-nav .navbar-toggler { border-color: rgb(255 255 255 / 32%); }
+.app-nav .navbar-toggler-icon { filter: invert(1); }
+.app-nav .btn-outline-secondary {
+    --bs-btn-color: #e6ebff;
+    --bs-btn-border-color: rgb(211 222 255 / 42%);
+    --bs-btn-hover-bg: rgb(255 255 255 / 10%);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-border-color: #fff;
+}
+
+.page-container { padding-top: clamp(1.4rem, 3.2vw, 2.8rem); }
+.dashboard-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgb(178 194 255 / 45%);
+    border-radius: 22px;
+    background: linear-gradient(115deg, rgb(255 255 255 / 96%), rgb(239 244 255 / 92%));
+    box-shadow: 0 16px 42px rgb(41 57 115 / 7%);
+}
+.dashboard-hero::after {
+    position: absolute;
+    right: -3rem;
+    bottom: -7rem;
+    width: 18rem;
+    height: 18rem;
+    border: 1px solid rgb(99 91 255 / 14%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2rem rgb(99 91 255 / 3%), 0 0 0 4rem rgb(81 217 232 / 4%);
+    content: "";
+    pointer-events: none;
+}
+.dashboard-hero > * { position: relative; z-index: 1; }
+.period-control { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.period-switch {
+    padding: .24rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+}
+.period-switch .btn { border-radius: 9px !important; }
+
+.stat-card, .panel-card, .mini-stat, .auth-card {
+    border-color: rgb(219 227 245 / 90%);
+    background: var(--surface);
+    box-shadow: 0 10px 28px rgb(32 47 94 / 5%);
+    backdrop-filter: blur(12px);
+}
+.stat-card {
+    overflow: hidden;
+    border-radius: 18px;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.stat-card::before {
+    position: absolute;
+    top: 0;
+    right: 1.2rem;
+    left: 1.2rem;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, transparent, var(--brand), var(--cyan), transparent);
+    content: "";
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgb(32 47 94 / 10%); }
+.stat-icon { border: 1px solid rgb(99 91 255 / 9%); }
+.income-icon { color: #087c6b; background: #e1f8f2; }
+.expense-icon { color: #c74670; background: #ffedf3; }
+.balance-icon { color: #4c54ce; background: #ebedff; }
+.savings-icon { color: #8a641c; background: #fff5dc; }
+.panel-card { border-radius: 18px; }
+.table { --bs-table-bg: transparent; }
+.table > :not(caption) > * > * { border-bottom-color: #e6ebf5; }
+.table thead th { background: #f4f6fd; }
+.btn-primary {
+    --bs-btn-bg: #625bfa;
+    --bs-btn-border-color: #625bfa;
+    --bs-btn-hover-bg: #5149e4;
+    --bs-btn-hover-border-color: #5149e4;
+    --bs-btn-active-bg: #443cd0;
+    --bs-btn-active-border-color: #443cd0;
+    box-shadow: 0 5px 14px rgb(98 91 250 / 18%);
+}
+.btn-outline-primary {
+    --bs-btn-color: #5149d6;
+    --bs-btn-border-color: #b9bdf1;
+    --bs-btn-hover-bg: #625bfa;
+    --bs-btn-hover-border-color: #625bfa;
+}
+.form-control, .form-select { background-color: rgb(255 255 255 / 90%); border-radius: 10px; }
+.form-control:focus, .form-select:focus, .btn:focus-visible, a:focus-visible {
+    border-color: #70cfe0;
+    box-shadow: 0 0 0 .22rem rgb(81 217 232 / 22%);
+}
+.insight-card {
+    border-color: #d8ddff;
+    background: linear-gradient(105deg, #f1f1ff, #ecfbff);
+}
+.insight-icon { color: #5149d6; box-shadow: 0 4px 14px rgb(45 62 130 / 10%); }
+.shopping-tabs { display: flex; gap: .65rem; padding: .45rem; border: 1px solid var(--line); border-radius: 15px; background: rgb(255 255 255 / 80%); }
+.shopping-tab {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    min-width: 190px;
+    padding: .7rem .85rem;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.shopping-tab:hover { transform: translateY(-1px); border-color: var(--line); background: #f7f8ff; }
+.shopping-tab.active { border-color: #d9dcff; background: linear-gradient(105deg, #efefff, #edfbff); color: #4542b6; }
+.shopping-tab strong, .shopping-tab small { display: block; }
+.shopping-tab small { margin-top: .08rem; color: var(--muted); font-size: .75rem; }
+.shopping-tab-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: #e5f7fb; color: #258aa0; }
+.chart-wrap { min-height: 255px; }
+
+@media (max-width: 575.98px) {
+    .dashboard-hero { border-radius: 16px; }
+    .period-control { width: 100%; }
+    .period-filter { flex: 1; }
+    .shopping-tabs { gap: .35rem; }
+    .shopping-tab { flex: 1; min-width: 0; gap: .45rem; padding: .6rem .5rem; }
+    .shopping-tab small { display: none; }
+    .shopping-tab-icon { width: 32px; height: 32px; flex: 0 0 32px; }
+}

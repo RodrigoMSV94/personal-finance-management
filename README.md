@@ -2,7 +2,7 @@
 
 Aplicación web para registrar ingresos y gastos personales con privacidad por cuenta, resumen mensual y visualización de datos. El proyecto utiliza Java 21, Spring Boot 3.3.5, Maven, Spring MVC, Thymeleaf, PostgreSQL y Liquibase.
 
-> **Estado del producto:** la aplicación permite registrar y editar ingresos y gastos propios, consultar movimientos y agregados mensuales, planificar compras por mes e importar filas desde una hoja de cálculo. También permite reutilizar gastos fijos y variables entre meses como borradores editables antes de contabilizarlos, y registrar préstamos personales con su monto, número de cuotas y datos de la persona.
+> **Estado del producto:** la aplicación permite registrar ingresos y gastos, consultar paneles mensuales y anuales, preparar ingresos y gastos fijos desde datos personales reutilizables, planificar compras por mes e importar filas desde una hoja de cálculo. También permite registrar préstamos personales con su monto, número de cuotas y datos de la persona.
 
 ## Arquitectura
 
@@ -51,9 +51,11 @@ Liquibase aplica las migraciones al iniciar. Hibernate está configurado en modo
 - En **Movimientos**, añade ingresos/gastos y usa **Editar** para corregir sus datos. Los movimientos permanecen aislados por cuenta.
 - En **Lista mensual**, cada mes tiene su propia lista de productos con cantidad, precio por unidad, total calculado, tienda y observaciones. Puedes copiar filas tabuladas desde Google Sheets para importarlas; el total se calcula como cantidad × precio unitario. Marca los productos comprados y usa **Registrar compras marcadas como gasto** solo si quieres incorporarlos también al registro financiero.
 - En **Tiendas**, administra tu lista personal de supermercados y comercios; sus nombres aparecen como sugerencias al completar productos. Desactivar una tienda no cambia las listas anteriores.
-- En **Plantillas de gastos**, guarda una sola vez los gastos fijos y variables que quieras reutilizar. Guardar o editar una plantilla no modifica ningún mes.
-- En **Gastos fijos**, selecciona el mes y usa por separado **Reutilizar gastos fijos** y **Reutilizar gastos variables** para preparar sus borradores. Puedes editar los borradores, confirmar un gasto en el mismo envío o confirmarlos todos juntos, y quitar del mes los que no vayas a utilizar. Quitar un gasto confirmado no borra su movimiento financiero. Editar o eliminar definitivamente una plantilla conserva los gastos ya preparados en meses anteriores.
-- Las tablas mensuales y de plantillas se pueden contraer y filtrar por gastos fijos o variables.
+- En **Datos fijos**, guarda una sola vez los ingresos fijos y gastos fijos o variables que quieras reutilizar. Editar un dato fijo solo cambia futuras reutilizaciones; los meses ya preparados conservan su propio concepto e importe.
+- En **Plan mensual**, selecciona un mes y añade por separado ingresos fijos, gastos fijos y gastos variables desde los datos guardados. Puedes editar cada movimiento, confirmar uno o todos juntos y quitar del mes los que no vayas a utilizar. Quitar un movimiento confirmado no borra su registro financiero.
+- Las tablas mensuales y de datos fijos se pueden contraer y filtrar por tipo de movimiento.
+- El **Panel** permite alternar entre vista mensual y anual. El resumen anual compara ingresos y gastos mes a mes y muestra el balance del año y la distribución de gastos por categoría.
+- En **Lista mensual**, usa las pestañas **Lista mensual** y **Tiendas** para organizar productos y tus supermercados o comercios en un mismo espacio.
 - En **Préstamos**, registra si prestaste dinero o te lo prestaron, la persona, descripción, monto, número de cuotas, fecha y notas. Puedes editar los datos de cada préstamo; los préstamos son privados de tu cuenta.
 - El formulario de inicio de sesión incluye **Mostrar/Ocultar** para revisar la contraseña antes de enviarla.
 

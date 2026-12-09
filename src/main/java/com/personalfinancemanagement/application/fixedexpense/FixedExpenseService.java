@@ -2,6 +2,7 @@ package com.personalfinancemanagement.application.fixedexpense;
 
 import com.personalfinancemanagement.application.port.FixedExpensePort;
 import com.personalfinancemanagement.domain.movement.ExpenseType;
+import com.personalfinancemanagement.domain.movement.MovementType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +25,7 @@ public class FixedExpenseService {
 
     @Transactional
     public FixedExpenseTemplate saveTemplate(long userId, FixedExpenseTemplate template) {
-        validateType(template.expenseType());
+        validateTypes(template.movementType(), template.expenseType());
         return fixedExpensePort.saveTemplate(userId, template);
     }
 
@@ -44,9 +45,9 @@ public class FixedExpenseService {
     }
 
     @Transactional
-    public int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType) {
-        validateType(expenseType);
-        return fixedExpensePort.prepareDrafts(userId, month, expenseType);
+    public int prepareDrafts(long userId, YearMonth month, MovementType movementType, ExpenseType expenseType) {
+        validateTypes(movementType, expenseType);
+        return fixedExpensePort.prepareDrafts(userId, month, movementType, expenseType);
     }
 
     @Transactional
@@ -56,13 +57,13 @@ public class FixedExpenseService {
 
     @Transactional
     public FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft draft) {
-        validateType(draft.expenseType());
+        validateTypes(draft.movementType(), draft.expenseType());
         return fixedExpensePort.updateDraft(userId, draftId, draft);
     }
 
     @Transactional
     public Optional<FixedExpenseDraft> confirmDraft(long userId, long draftId, FixedExpenseDraft draft) {
-        validateType(draft.expenseType());
+        validateTypes(draft.movementType(), draft.expenseType());
         return fixedExpensePort.confirmDraft(userId, draftId, draft);
     }
 
@@ -76,9 +77,14 @@ public class FixedExpenseService {
         return fixedExpensePort.registerDraft(userId, draftId);
     }
 
-    private void validateType(ExpenseType type) {
-        if (type != ExpenseType.FIXED && type != ExpenseType.VARIABLE) {
-            throw new IllegalArgumentException("El tipo de gasto debe ser fijo o variable.");
+    private void validateTypes(MovementType movementType, ExpenseType expenseType) {
+        if (movementType == MovementType.INCOME && expenseType == null) {
+            return;
         }
+        if (movementType == MovementType.EXPENSE
+                && (expenseType == ExpenseType.FIXED || expenseType == ExpenseType.VARIABLE)) {
+            return;
+        }
+        throw new IllegalArgumentException("Selecciona un tipo de ingreso o un tipo de gasto válido.");
     }
 }
