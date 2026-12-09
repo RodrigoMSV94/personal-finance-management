@@ -20,3 +20,10 @@ databaseChangeLog:
         - sqlFile:
             path: db/changelog/changes/003-allow-zero-planned-expenses.sql
             relativeToChangelogFile: false
+  - changeSet:
+      id: 004-removable-monthly-expense-drafts
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/004-removable-monthly-expense-drafts.sql
+            relativeToChangelogFile: false

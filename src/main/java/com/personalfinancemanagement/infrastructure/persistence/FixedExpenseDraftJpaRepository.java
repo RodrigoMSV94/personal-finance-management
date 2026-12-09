@@ -8,6 +8,8 @@ import java.util.Optional;
 public interface FixedExpenseDraftJpaRepository extends JpaRepository<FixedExpenseDraftJpaEntity, Long> {
     List<FixedExpenseDraftJpaEntity> findByUserIdAndYearAndMonthOrderByDescription(long userId, int year, int month);
 
+    List<FixedExpenseDraftJpaEntity> findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(long userId, int year, int month);
+
     Optional<FixedExpenseDraftJpaEntity> findByIdAndUserId(long id, long userId);
 
     boolean existsByUserIdAndTemplateIdAndYearAndMonth(long userId, long templateId, int year, int month);

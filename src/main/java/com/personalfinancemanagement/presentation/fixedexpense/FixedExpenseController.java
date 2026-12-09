@@ -123,6 +123,18 @@ public class FixedExpenseController {
         return redirect(month);
     }
 
+    @PostMapping("/drafts/{id}/remove")
+    public String removeDraft(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                              @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (fixedExpenseService.removeDraft(user.id(), id)) {
+            attributes.addFlashAttribute("successMessage", "Gasto quitado de este mes.");
+        } else {
+            attributes.addFlashAttribute("errorMessage", "No se encontró el borrador o ya está registrado.");
+        }
+        return redirect(month);
+    }
+
     @PostMapping("/drafts/{id}/register")
     public String registerDraft(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
                                 @RequestParam String period, RedirectAttributes attributes) {

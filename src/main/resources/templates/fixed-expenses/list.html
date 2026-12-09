@@ -57,7 +57,7 @@
     </section>
     <section class="panel-card">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div><h2 class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span></h2><p class="text-secondary mb-0">Los gastos del mes anterior se copian como borradores independientes. Ajusta importe, tipo y forma de pago sin alterar el mes anterior.</p></div>
+            <div><h2 class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span></h2><p class="text-secondary mb-0">Los gastos del mes anterior se copian como borradores independientes. Ajusta importe, tipo y forma de pago sin alterar el mes anterior. Usa «Quitar del mes» para excluir un borrador solo de este mes.</p></div>
             <form th:action="@{/fixed-expenses/drafts/generate}" method="post"><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos del mes anterior</button></form>
         </div>
         <div class="table-responsive">
@@ -71,11 +71,15 @@
                     <td data-label="Categoría"><select th:attr="form=|draft-${draft.id}|" name="categoryId" class="form-select form-select-sm" required th:disabled="${draft.movementId != null}"><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}" th:selected="${category.id == draft.categoryId}"></option></select></td>
                     <td data-label="Pago"><select th:attr="form=|draft-${draft.id}|" name="paymentMethod" class="form-select form-select-sm" th:disabled="${draft.movementId != null}"><option value="">Sin especificar</option><option value="CASH" th:selected="${draft.paymentMethod?.name() == 'CASH'}">Efectivo</option><option value="ABANCA" th:selected="${draft.paymentMethod?.name() == 'ABANCA'}">Abanca</option><option value="BBVA" th:selected="${draft.paymentMethod?.name() == 'BBVA'}">BBVA</option><option value="CREDIT_CARD" th:selected="${draft.paymentMethod?.name() == 'CREDIT_CARD'}">Tarjeta</option><option value="DIRECT_DEBIT" th:selected="${draft.paymentMethod?.name() == 'DIRECT_DEBIT'}">Domiciliación</option></select></td>
                     <td data-label="Observaciones"><input th:attr="form=|draft-${draft.id}|" name="notes" class="form-control form-control-sm" maxlength="1000" th:value="${draft.notes}" th:disabled="${draft.movementId != null}"></td>
-                    <td data-label="Acciones" class="d-flex gap-1">
+                    <td data-label="Acciones" class="d-flex flex-wrap gap-1">
                         <button th:attr="form=|draft-${draft.id}|" class="btn btn-sm btn-outline-primary" type="submit" th:disabled="${draft.movementId != null}">Guardar</button>
                         <form th:id="|register-draft-${draft.id}|" th:action="@{/fixed-expenses/drafts/{id}/register(id=${draft.id})}" method="post"></form>
                         <input th:attr="form=|register-draft-${draft.id}|" type="hidden" name="period" th:value="${selectedPeriod}">
                         <button th:attr="form=|register-draft-${draft.id}|" class="btn btn-sm btn-primary" type="submit" th:disabled="${draft.movementId != null or draft.amount.signum() == 0}">Confirmar gasto</button>
+                        <form th:if="${draft.movementId == null}" th:action="@{/fixed-expenses/drafts/{id}/remove(id=${draft.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="period" th:value="${selectedPeriod}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Quitar del mes</button>
+                        </form>
                         <span th:if="${draft.movementId != null}" class="badge text-bg-success align-self-center">Registrado</span>
                     </td>
                 </tr>

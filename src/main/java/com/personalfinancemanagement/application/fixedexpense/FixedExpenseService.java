@@ -50,6 +50,11 @@ public class FixedExpenseService {
     }
 
     @Transactional
+    public boolean removeDraft(long userId, long draftId) {
+        return fixedExpensePort.removeDraft(userId, draftId);
+    }
+
+    @Transactional
     public Optional<FixedExpenseDraft> registerDraft(long userId, long draftId) {
         return fixedExpensePort.registerDraft(userId, draftId);
     }

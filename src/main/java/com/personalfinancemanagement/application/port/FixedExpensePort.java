@@ -20,5 +20,7 @@ public interface FixedExpensePort {
 
     FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft draft);
 
+    boolean removeDraft(long userId, long draftId);
+
     Optional<FixedExpenseDraft> registerDraft(long userId, long draftId);
 }

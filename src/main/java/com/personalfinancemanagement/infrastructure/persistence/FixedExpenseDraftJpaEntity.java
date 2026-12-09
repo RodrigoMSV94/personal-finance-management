@@ -43,6 +43,8 @@ public class FixedExpenseDraftJpaEntity {
     private PaymentMethod paymentMethod;
     @Column(length = 1000)
     private String notes;
+    @Column(nullable = false)
+    private boolean active = true;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "movement_id", unique = true)
     private FinancialMovementJpaEntity movement;

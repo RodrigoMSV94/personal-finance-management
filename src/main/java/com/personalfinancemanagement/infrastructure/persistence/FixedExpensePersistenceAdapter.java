@@ -74,7 +74,8 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     @Override
     @Transactional(readOnly = true)
     public List<FixedExpenseDraft> draftsForUser(long userId, YearMonth month) {
-        return drafts.findByUserIdAndYearAndMonthOrderByDescription(userId, month.getYear(), month.getMonthValue())
+        return drafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(
+                        userId, month.getYear(), month.getMonthValue())
                 .stream().map(this::toDraft).toList();
     }
 
@@ -82,7 +83,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     @Transactional
     public int prepareDrafts(long userId, YearMonth month) {
         List<FixedExpenseDraftJpaEntity> previousMonth =
-                drafts.findByUserIdAndYearAndMonthOrderByDescription(userId, month.minusMonths(1).getYear(),
+                drafts.findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(userId, month.minusMonths(1).getYear(),
                         month.minusMonths(1).getMonthValue());
         int created = 0;
         Set<Long> copiedTemplateIds = new HashSet<>();
@@ -119,6 +120,9 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     public FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft value) {
         FixedExpenseDraftJpaEntity draft = drafts.findByIdAndUserId(draftId, userId)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el borrador."));
+        if (!draft.isActive()) {
+            throw new IllegalArgumentException("Este borrador ya se quitó del mes.");
+        }
         if (draft.getMovement() != null) {
             throw new IllegalArgumentException("Este gasto ya está registrado y no se puede editar.");
         }
@@ -133,12 +137,27 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
 
     @Override
     @Transactional
+    public boolean removeDraft(long userId, long draftId) {
+        return drafts.findByIdAndUserId(draftId, userId).map(draft -> {
+            if (draft.getMovement() != null || !draft.isActive()) {
+                return false;
+            }
+            draft.setActive(false);
+            return true;
+        }).orElse(false);
+    }
+
+    @Override
+    @Transactional
     public Optional<FixedExpenseDraft> registerDraft(long userId, long draftId) {
         Optional<FixedExpenseDraftJpaEntity> found = drafts.findByIdAndUserId(draftId, userId);
         if (found.isEmpty()) {
             return Optional.empty();
         }
         FixedExpenseDraftJpaEntity draft = found.get();
+        if (!draft.isActive()) {
+            throw new IllegalArgumentException("Este borrador ya se quitó del mes.");
+        }
         if (draft.getMovement() == null) {
             if (draft.getAmount().signum() <= 0) {
                 throw new IllegalArgumentException("Un importe de 0 € no se puede registrar como gasto.");
