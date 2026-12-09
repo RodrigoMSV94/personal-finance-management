@@ -29,58 +29,12 @@
             </div>
         </div>
     </div>
-    <details class="panel-card mb-4" open>
-        <summary class="h5 mb-3">Plantillas reutilizables <span class="text-secondary fs-6">(mostrar/ocultar)</span></summary>
-        <p class="text-secondary">Guarda aquí tus pagos habituales. Al añadir una plantilla, también aparece como borrador en el mes seleccionado. Edita, desactiva o elimina la plantilla; eliminarla conserva los meses anteriores.</p>
-        <form th:action="@{/fixed-expenses/templates}" th:object="${templateForm}" method="post" class="row g-2 align-items-end mb-4">
-            <input type="hidden" name="period" th:value="${selectedPeriod}">
-            <div class="col-12 col-md-2"><label for="template-name" class="form-label">Descripción</label><input id="template-name" th:field="*{description}" class="form-control" maxlength="160" required></div>
-            <div class="col-6 col-md-1"><label for="template-amount" class="form-label">Importe (€)</label><input id="template-amount" th:field="*{amount}" type="number" min="0" step="0.01" class="form-control" required></div>
-            <div class="col-6 col-md-2"><label for="template-type" class="form-label">Tipo</label><select id="template-type" th:field="*{expenseType}" class="form-select" required><option value="FIXED">Fijo</option><option value="VARIABLE">Variable</option></select></div>
-            <div class="col-6 col-md-2"><label for="template-category" class="form-label">Categoría</label>
-                <select id="template-category" th:field="*{categoryId}" class="form-select" required><option value="">Selecciona</option><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option></select>
-            </div>
-            <div class="col-6 col-md-2"><label for="template-payment" class="form-label">Pago</label><select id="template-payment" th:field="*{paymentMethod}" class="form-select"><option value="">Sin especificar</option><option value="CASH">Efectivo</option><option value="ABANCA">Abanca</option><option value="BBVA">BBVA</option><option value="CREDIT_CARD">Tarjeta</option><option value="DIRECT_DEBIT">Domiciliación</option></select></div>
-            <div class="col-12 col-md-2"><label for="template-notes" class="form-label">Observaciones</label><input id="template-notes" th:field="*{notes}" class="form-control" maxlength="1000"></div>
-            <div class="col-12 col-md-1"><button class="btn btn-primary w-100" type="submit">Guardar</button></div>
-        </form>
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Filtrar plantillas">
-            <span class="small text-secondary">Mostrar:</span>
-            <button type="button" class="btn btn-sm btn-primary" data-expense-filter="ALL" data-filter-rows="templateRows">Todas</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-expense-filter="FIXED" data-filter-rows="templateRows">Fijas</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-expense-filter="VARIABLE" data-filter-rows="templateRows">Variables</button>
-        </div>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead><tr><th>Descripción</th><th>Importe</th><th>Tipo</th><th>Categoría</th><th>Pago</th><th>Observaciones</th><th>Acciones</th></tr></thead>
-                <tbody>
-                <tr th:each="template : ${templates}" data-filter-row="templateRows" th:attr="data-expense-type=${template.expenseType.name()}">
-                    <td data-label="Descripción"><form th:id="|template-${template.id}|" th:action="@{/fixed-expenses/templates/{id}(id=${template.id})}" method="post"></form><input th:attr="form=|template-${template.id}|" name="period" type="hidden" th:value="${selectedPeriod}"><input th:attr="form=|template-${template.id}|" name="description" class="form-control form-control-sm" maxlength="160" required th:value="${template.description}"></td>
-                    <td data-label="Importe"><input th:attr="form=|template-${template.id}|" name="amount" type="number" min="0" step="0.01" class="form-control form-control-sm" required th:value="${template.amount}"></td>
-                    <td data-label="Tipo"><select th:attr="form=|template-${template.id}|" name="expenseType" class="form-select form-select-sm" required><option value="FIXED" th:selected="${template.expenseType.name() == 'FIXED'}">Fijo</option><option value="VARIABLE" th:selected="${template.expenseType.name() == 'VARIABLE'}">Variable</option></select></td>
-                    <td data-label="Categoría"><select th:attr="form=|template-${template.id}|" name="categoryId" class="form-select form-select-sm" required><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}" th:selected="${category.id == template.categoryId}"></option></select></td>
-                    <td data-label="Pago"><select th:attr="form=|template-${template.id}|" name="paymentMethod" class="form-select form-select-sm"><option value="">Sin especificar</option><option value="CASH" th:selected="${template.paymentMethod?.name() == 'CASH'}">Efectivo</option><option value="ABANCA" th:selected="${template.paymentMethod?.name() == 'ABANCA'}">Abanca</option><option value="BBVA" th:selected="${template.paymentMethod?.name() == 'BBVA'}">BBVA</option><option value="CREDIT_CARD" th:selected="${template.paymentMethod?.name() == 'CREDIT_CARD'}">Tarjeta</option><option value="DIRECT_DEBIT" th:selected="${template.paymentMethod?.name() == 'DIRECT_DEBIT'}">Domiciliación</option></select></td>
-                    <td data-label="Observaciones"><input th:attr="form=|template-${template.id}|" name="notes" class="form-control form-control-sm" maxlength="1000" th:value="${template.notes}"></td>
-                    <td data-label="Acciones" class="d-flex flex-wrap gap-1">
-                        <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-primary" type="submit">Guardar</button>
-                        <form th:action="@{/fixed-expenses/templates/{id}/add-to-month(id=${template.id})}" method="post" class="d-inline" data-preserve-scroll>
-                            <input type="hidden" name="period" th:value="${selectedPeriod}">
-                            <button class="btn btn-sm btn-outline-success" type="submit">Añadir a este mes</button>
-                        </form>
-                        <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-warning" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/deactivate(id=${template.id})}" formmethod="post" formnovalidate>Desactivar</button>
-                        <button th:attr="form=|template-${template.id}|" class="btn btn-sm btn-outline-danger" type="submit" th:formaction="@{/fixed-expenses/templates/{id}/delete(id=${template.id})}" formmethod="post" formnovalidate onclick="return confirm('¿Eliminar esta plantilla? Se conservarán los gastos ya creados en meses anteriores.');">Eliminar</button>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(templates)}"><td colspan="7" class="text-center text-secondary py-3">Aún no tienes plantillas de gastos.</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </details>
     <details class="panel-card" open>
         <summary id="monthly-expenses" class="h5 mb-1">Gastos de <span th:text="${selectedPeriod}">2026-12</span> <span class="text-secondary fs-6">(mostrar/ocultar)</span></summary>
-        <p class="text-secondary mb-3">Puedes editar gastos ya confirmados; al quitarlos, desaparecen de este mes pero el movimiento registrado se conserva.</p>
+        <p class="text-secondary mb-3">Usa las plantillas para reutilizar tus gastos habituales en este mes. Después puedes editar los importes o quitar los gastos que no vayas a utilizar.</p>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-secondary" th:href="@{/fixed-expenses/templates}">Gestionar plantillas</a>
                 <form th:action="@{/fixed-expenses/drafts/generate/FIXED}" method="post" data-preserve-scroll><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos fijos</button></form>
                 <form th:action="@{/fixed-expenses/drafts/generate/VARIABLE}" method="post" data-preserve-scroll><input type="hidden" name="period" th:value="${selectedPeriod}"><button class="btn btn-outline-primary" type="submit">Reutilizar gastos variables</button></form>
             </div>
@@ -118,7 +72,7 @@
                         <span th:if="${draft.movementId != null}" class="badge text-bg-success align-self-center">Registrado en movimientos</span>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(drafts)}"><td colspan="7" class="text-center text-secondary py-3">Todavía no hay borradores para este mes. Reutiliza el mes anterior o crea plantillas.</td></tr>
+                <tr th:if="${#lists.isEmpty(drafts)}"><td colspan="7" class="text-center text-secondary py-3">Todavía no hay gastos preparados para este mes. Usa los botones de reutilización o añade plantillas en «Plantillas de gastos».</td></tr>
                 </tbody>
             </table>
         </div>

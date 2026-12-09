@@ -17,8 +17,6 @@ public interface FixedExpensePort {
 
     boolean deleteTemplate(long userId, long templateId);
 
-    boolean createDraftFromTemplate(long userId, long templateId, YearMonth month);
-
     List<FixedExpenseDraft> draftsForUser(long userId, YearMonth month);
 
     int prepareDrafts(long userId, YearMonth month, ExpenseType expenseType);

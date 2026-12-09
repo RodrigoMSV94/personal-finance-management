@@ -36,43 +36,44 @@ public class FixedExpenseController {
                        @RequestParam(required = false) String period, Model model) {
         YearMonth month = parseMonth(period, model);
         model.addAttribute("selectedPeriod", month);
-        model.addAttribute("templates", fixedExpenseService.templates(user.id()));
         model.addAttribute("drafts", fixedExpenseService.drafts(user.id(), month));
-        model.addAttribute("templateForm", new FixedExpenseForm());
         model.addAttribute("categories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
         return "fixed-expenses/list";
+    }
+
+    @GetMapping("/templates")
+    public String templates(@AuthenticationPrincipal AuthenticatedUser user, Model model) {
+        model.addAttribute("templates", fixedExpenseService.templates(user.id()));
+        model.addAttribute("templateForm", new FixedExpenseForm());
+        model.addAttribute("categories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
+        return "fixed-expenses/templates";
     }
 
     @PostMapping("/templates")
     public String addTemplate(@AuthenticationPrincipal AuthenticatedUser user,
                               @Valid @ModelAttribute("templateForm") FixedExpenseForm form,
                               BindingResult result,
-                              @RequestParam String period,
                               RedirectAttributes attributes) {
-        YearMonth month = parseMonth(period, attributes);
         if (result.hasErrors()) {
-            attributes.addFlashAttribute("errorMessage", "Revisa los datos del gasto fijo.");
-            return redirect(month);
+            attributes.addFlashAttribute("errorMessage", "Revisa los datos de la plantilla.");
+            return "redirect:/fixed-expenses/templates";
         }
         try {
-            FixedExpenseTemplate template = fixedExpenseService.saveTemplate(user.id(), toTemplate(null, form));
-            fixedExpenseService.createDraftFromTemplate(user.id(), template.id(), month);
-            attributes.addFlashAttribute("successMessage",
-                    "Plantilla guardada y añadida a los gastos de este mes; ya puedes confirmarla.");
+            fixedExpenseService.saveTemplate(user.id(), toTemplate(null, form));
+            attributes.addFlashAttribute("successMessage", "Plantilla guardada para reutilizarla en los meses que elijas.");
         } catch (IllegalArgumentException exception) {
             attributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
-        return redirect(month);
+        return "redirect:/fixed-expenses/templates";
     }
 
     @PostMapping("/templates/{id}")
     public String updateTemplate(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
                                  @Valid @ModelAttribute FixedExpenseForm form, BindingResult result,
-                                 @RequestParam String period, RedirectAttributes attributes) {
-        YearMonth month = parseMonth(period, attributes);
+                                 RedirectAttributes attributes) {
         if (result.hasErrors()) {
-            attributes.addFlashAttribute("errorMessage", "Revisa los datos del gasto fijo.");
-            return redirect(month);
+            attributes.addFlashAttribute("errorMessage", "Revisa los datos de la plantilla.");
+            return "redirect:/fixed-expenses/templates";
         }
         try {
             fixedExpenseService.saveTemplate(user.id(), toTemplate(id, form));
@@ -80,46 +81,30 @@ public class FixedExpenseController {
         } catch (IllegalArgumentException exception) {
             attributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
-        return redirect(month);
+        return "redirect:/fixed-expenses/templates";
     }
 
     @PostMapping("/templates/{id}/deactivate")
     public String deactivateTemplate(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
-                                     @RequestParam String period, RedirectAttributes attributes) {
-        YearMonth month = parseMonth(period, attributes);
+                                     RedirectAttributes attributes) {
         if (!fixedExpenseService.deactivateTemplate(user.id(), id)) {
             attributes.addFlashAttribute("errorMessage", "No se encontró la plantilla.");
         } else {
             attributes.addFlashAttribute("successMessage", "Plantilla desactivada; los borradores anteriores se conservan.");
         }
-        return redirect(month);
+        return "redirect:/fixed-expenses/templates";
     }
 
     @PostMapping("/templates/{id}/delete")
     public String deleteTemplate(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
-                                 @RequestParam String period, RedirectAttributes attributes) {
-        YearMonth month = parseMonth(period, attributes);
+                                 RedirectAttributes attributes) {
         if (fixedExpenseService.deleteTemplate(user.id(), id)) {
             attributes.addFlashAttribute("successMessage",
                     "Plantilla eliminada; los gastos y movimientos de meses anteriores se conservan.");
         } else {
             attributes.addFlashAttribute("errorMessage", "No se encontró la plantilla.");
         }
-        return redirect(month);
-    }
-
-    @PostMapping("/templates/{id}/add-to-month")
-    public String addTemplateToMonth(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
-                                     @RequestParam String period, RedirectAttributes attributes) {
-        YearMonth month = parseMonth(period, attributes);
-        if (fixedExpenseService.createDraftFromTemplate(user.id(), id, month)) {
-            attributes.addFlashAttribute("successMessage",
-                    "Gasto añadido al mes seleccionado desde la plantilla.");
-        } else {
-            attributes.addFlashAttribute("errorMessage",
-                    "Ese gasto ya está en el mes o la plantilla no está disponible.");
-        }
-        return redirectToMonthlyExpenses(month);
+        return "redirect:/fixed-expenses/templates";
     }
 
     @PostMapping("/drafts/generate/{expenseType}")

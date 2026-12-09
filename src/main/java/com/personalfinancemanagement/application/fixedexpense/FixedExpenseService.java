@@ -38,11 +38,6 @@ public class FixedExpenseService {
         return fixedExpensePort.deleteTemplate(userId, templateId);
     }
 
-    @Transactional
-    public boolean createDraftFromTemplate(long userId, long templateId, YearMonth month) {
-        return fixedExpensePort.createDraftFromTemplate(userId, templateId, month);
-    }
-
     @Transactional(readOnly = true)
     public List<FixedExpenseDraft> drafts(long userId, YearMonth month) {
         return fixedExpensePort.draftsForUser(userId, month);
