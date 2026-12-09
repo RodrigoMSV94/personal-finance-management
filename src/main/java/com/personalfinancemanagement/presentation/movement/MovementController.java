@@ -57,7 +57,30 @@ public class MovementController {
         form.setMovementDate(LocalDate.now(clock));
         model.addAttribute("form", form);
         model.addAttribute("movementType", type);
+        model.addAttribute("editing", false);
         model.addAttribute("categories", categoryPort.activeFor(user.id(), type));
+        return "movements/form";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String editForm(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id, Model model) {
+        FinancialMovement movement = movementService.findByIdForUser(id, user.id())
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND));
+        CreateMovementForm form = new CreateMovementForm();
+        form.setDescription(movement.description());
+        form.setAmount(movement.amount());
+        form.setMovementDate(movement.movementDate());
+        form.setCategoryId(movement.categoryId());
+        form.setPaymentMethod(movement.paymentMethod());
+        form.setExpenseType(movement.expenseType());
+        form.setAntExpense(movement.antExpense());
+        form.setNotes(movement.notes());
+        model.addAttribute("form", form);
+        model.addAttribute("movementType", movement.movementType());
+        model.addAttribute("movementId", id);
+        model.addAttribute("editing", true);
+        model.addAttribute("categories", categoryPort.activeFor(user.id(), movement.movementType()));
         return "movements/form";
     }
 
@@ -74,6 +97,7 @@ public class MovementController {
         }
         if (bindingResult.hasErrors()) {
             model.addAttribute("movementType", type);
+            model.addAttribute("editing", false);
             model.addAttribute("categories", categoryPort.activeFor(user.id(), type));
             return "movements/form";
         }
@@ -85,6 +109,42 @@ public class MovementController {
         } catch (IllegalArgumentException exception) {
             bindingResult.reject("invalidMovement", exception.getMessage());
             model.addAttribute("movementType", type);
+            model.addAttribute("editing", false);
+            model.addAttribute("categories", categoryPort.activeFor(user.id(), type));
+            return "movements/form";
+        }
+        return "redirect:/movements?period=" + YearMonth.from(form.getMovementDate());
+    }
+
+    @PostMapping("/{id}")
+    public String update(@AuthenticationPrincipal AuthenticatedUser user,
+                         @PathVariable long id,
+                         @RequestParam MovementType type,
+                         @Valid @ModelAttribute("form") CreateMovementForm form,
+                         BindingResult bindingResult, Model model) {
+        if (type == MovementType.INCOME && (form.getExpenseType() != null || form.isAntExpense())) {
+            bindingResult.reject("invalidIncomeFields", "Los ingresos no admiten clasificación de gasto.");
+        }
+        if (type == MovementType.EXPENSE && form.getExpenseType() == null) {
+            bindingResult.rejectValue("expenseType", "required", "Selecciona la clasificación del gasto.");
+        }
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("movementType", type);
+            model.addAttribute("movementId", id);
+            model.addAttribute("editing", true);
+            model.addAttribute("categories", categoryPort.activeFor(user.id(), type));
+            return "movements/form";
+        }
+        try {
+            movementService.update(id, user.id(), new FinancialMovement(id, user.id(), form.getCategoryId(),
+                    form.getDescription(), form.getAmount(), type, form.getMovementDate(), form.getPaymentMethod(),
+                    type == MovementType.EXPENSE ? form.getExpenseType() : null,
+                    type == MovementType.EXPENSE && form.isAntExpense(), form.getNotes()));
+        } catch (IllegalArgumentException exception) {
+            bindingResult.reject("invalidMovement", exception.getMessage());
+            model.addAttribute("movementType", type);
+            model.addAttribute("movementId", id);
+            model.addAttribute("editing", true);
             model.addAttribute("categories", categoryPort.activeFor(user.id(), type));
             return "movements/form";
         }

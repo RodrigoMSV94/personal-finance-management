@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Service
 public class FinancialMovementService {
@@ -20,6 +21,21 @@ public class FinancialMovementService {
     @Transactional
     public FinancialMovement record(FinancialMovement movement) {
         return movementPort.save(movement);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<FinancialMovement> findByIdForUser(long id, long userId) {
+        return movementPort.findByIdForUser(id, userId);
+    }
+
+    @Transactional
+    public FinancialMovement update(long id, long userId, FinancialMovement movement) {
+        FinancialMovement existing = movementPort.findByIdForUser(id, userId)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el movimiento."));
+        if (existing.movementType() != movement.movementType()) {
+            throw new IllegalArgumentException("No se puede cambiar el tipo de un movimiento existente.");
+        }
+        return movementPort.updateForUser(id, userId, movement);
     }
 
     @Transactional(readOnly = true)

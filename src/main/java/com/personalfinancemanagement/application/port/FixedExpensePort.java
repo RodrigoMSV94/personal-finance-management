@@ -1,0 +1,24 @@
+package com.personalfinancemanagement.application.port;
+
+import com.personalfinancemanagement.application.fixedexpense.FixedExpenseDraft;
+import com.personalfinancemanagement.application.fixedexpense.FixedExpenseTemplate;
+
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+
+public interface FixedExpensePort {
+    List<FixedExpenseTemplate> templatesForUser(long userId);
+
+    FixedExpenseTemplate saveTemplate(long userId, FixedExpenseTemplate template);
+
+    boolean deactivateTemplate(long userId, long templateId);
+
+    List<FixedExpenseDraft> draftsForUser(long userId, YearMonth month);
+
+    int prepareDrafts(long userId, YearMonth month);
+
+    FixedExpenseDraft updateDraft(long userId, long draftId, FixedExpenseDraft draft);
+
+    Optional<FixedExpenseDraft> registerDraft(long userId, long draftId);
+}

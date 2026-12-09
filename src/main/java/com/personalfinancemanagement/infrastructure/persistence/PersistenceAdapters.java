@@ -86,8 +86,36 @@ class FinancialMovementPersistenceAdapter implements FinancialMovementPort {
         entity.setAntExpense(movement.antExpense());
         entity.setNotes(movement.notes());
         if (movement.categoryId() != null) {
-            entity.setCategory(categories.findByIdAndUserIdAndMovementType(
+            entity.setCategory(categories.findByIdAndUserIdAndMovementTypeAndActiveTrue(
                     movement.categoryId(), movement.userId(), movement.movementType())
+                    .orElseThrow(() -> new IllegalArgumentException("La categoría seleccionada no está disponible.")));
+        }
+        return toDomain(movements.save(entity));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<FinancialMovement> findByIdForUser(long id, long userId) {
+        return movements.findByIdAndUserId(id, userId).map(this::toDomain);
+    }
+
+    @Override
+    @Transactional
+    public FinancialMovement updateForUser(long id, long userId, FinancialMovement movement) {
+        FinancialMovementJpaEntity entity = movements.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el movimiento."));
+        entity.setDescription(movement.description().trim());
+        entity.setAmount(movement.amount());
+        entity.setMovementDate(movement.movementDate());
+        entity.setPaymentMethod(movement.paymentMethod());
+        entity.setExpenseType(movement.expenseType());
+        entity.setAntExpense(movement.antExpense());
+        entity.setNotes(movement.notes());
+        if (movement.categoryId() == null) {
+            entity.setCategory(null);
+        } else {
+            entity.setCategory(categories.findByIdAndUserIdAndMovementTypeAndActiveTrue(
+                    movement.categoryId(), userId, movement.movementType())
                     .orElseThrow(() -> new IllegalArgumentException("La categoría seleccionada no está disponible.")));
         }
         return toDomain(movements.save(entity));

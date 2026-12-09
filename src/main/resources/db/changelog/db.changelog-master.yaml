@@ -6,3 +6,17 @@ databaseChangeLog:
         - sqlFile:
             path: db/changelog/changes/001-initial-schema.sql
             relativeToChangelogFile: false
+  - changeSet:
+      id: 002-monthly-planning
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/002-monthly-planning.sql
+            relativeToChangelogFile: false
+  - changeSet:
+      id: 003-allow-zero-planned-expenses
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/003-allow-zero-planned-expenses.sql
+            relativeToChangelogFile: false

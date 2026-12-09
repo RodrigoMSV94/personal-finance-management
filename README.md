@@ -2,7 +2,7 @@
 
 Aplicación web para registrar ingresos y gastos personales con privacidad por cuenta, resumen mensual y visualización de datos. El proyecto utiliza Java 21, Spring Boot 3.3.5, Maven, Spring MVC, Thymeleaf, PostgreSQL y Liquibase.
 
-> **Estado del producto:** esta primera base ejecutable implementa registro e inicio de sesión, aislamiento de movimientos, alta de ingresos/gastos, consultas paginadas y agregados mensuales del panel. Compras, listas, préstamos, recurrencias, presupuestos y mantenimiento de categorías/establecimientos están reflejados parcialmente en el esquema inicial, pero aún no disponen de casos de uso y pantallas completos. No se consideran funcionalidades terminadas.
+> **Estado del producto:** la aplicación permite registrar y editar ingresos y gastos propios, consultar movimientos y agregados mensuales, planificar compras por mes e importar filas desde una hoja de cálculo. También permite reutilizar gastos fijos y variables entre meses como borradores editables antes de contabilizarlos. Préstamos, presupuestos, recurrencias automáticas y administración de categorías/establecimientos todavía no tienen casos de uso completos.
 
 ## Arquitectura
 
@@ -13,7 +13,7 @@ El código sigue una separación por responsabilidades:
 - `infrastructure`: adaptadores JPA, seguridad y configuración técnica.
 - `presentation`: controladores MVC y formularios de entrada.
 
-El esquema mantiene usuarios y categorías como propietarios explícitos. Los movimientos se consultan mediante agregaciones PostgreSQL acotadas por usuario y periodo. Compras, listas, préstamos, presupuestos y recurrencias tienen tablas relacionales para evolucionar sin usar relaciones polimórficas.
+El esquema mantiene usuarios y categorías como propietarios explícitos. Los movimientos se consultan mediante agregaciones PostgreSQL acotadas por usuario y periodo. Las listas mensuales, compras, préstamos, presupuestos y recurrencias tienen tablas relacionales.
 
 El acceso se protege con Spring Security, contraseñas BCrypt, sesiones y CSRF habilitado. El propietario se obtiene del principal autenticado; no se acepta un identificador de usuario enviado por el navegador. Esto facilita la privacidad desde el diseño, pero no constituye por sí solo una certificación de cumplimiento del RGPD.
 
@@ -44,13 +44,20 @@ El acceso se protege con Spring Security, contraseñas BCrypt, sesiones y CSRF h
 
 Liquibase aplica las migraciones al iniciar. Hibernate está configurado en modo `validate`; no crea ni modifica automáticamente el esquema.
 
+## Movimientos y planificación mensual
+
+- En **Movimientos**, añade ingresos/gastos y usa **Editar** para corregir sus datos. Los movimientos permanecen aislados por cuenta.
+- En **Lista mensual**, cada mes tiene su propia lista de productos con cantidad, precio por unidad, total calculado, tienda y observaciones. Puedes copiar filas tabuladas desde Google Sheets para importarlas; el total se calcula como cantidad × precio unitario. Marca los productos comprados y usa **Registrar compras marcadas como gasto** solo si quieres incorporarlos también al registro financiero.
+- En **Gastos fijos**, guarda plantillas de gastos fijos y variables. Para preparar un mes, reutiliza los gastos del mes anterior: se crean borradores independientes, que puedes modificar sin cambiar el mes anterior. Cada borrador se convierte en gasto real únicamente al pulsar **Confirmar gasto**.
+- El formulario de inicio de sesión incluye **Mostrar/Ocultar** para revisar la contraseña antes de enviarla.
+
 ## Pruebas y compilación
 
 ```powershell
 .\mvnw.cmd clean verify
 ```
 
-Las pruebas unitarias actuales comprueban reglas del movimiento y los cálculos del dashboard. Las dependencias de Testcontainers están preparadas, pero todavía no se han añadido pruebas de integración PostgreSQL, migraciones o aislamiento multiusuario.
+Las pruebas cubren reglas del movimiento, cálculo de totales y flujos web mensuales con H2. Las pruebas PostgreSQL de Testcontainers requieren Docker en ejecución; si Docker no está disponible, se omiten.
 
 ## Configuración de Neon
 
@@ -81,4 +88,4 @@ La interfaz está en español y utiliza `es-ES`, fechas de calendario y zona `Eu
 
 ## Alcance pendiente
 
-Antes de considerar el sistema un gestor financiero completo faltan, como mínimo, los casos de uso, pantallas y pruebas para compras detalladas y listas mensuales, préstamos y pagos parciales, presupuestos, recurrencias idempotentes, analítica histórica y CRUD de categorías/establecimientos. El esquema por sí solo no implementa estos comportamientos.
+Antes de considerar el sistema un gestor financiero completo faltan, como mínimo, los casos de uso, pantallas y pruebas para compras detalladas con desglose de ticket, préstamos y pagos parciales, presupuestos, recurrencias automáticas idempotentes, analítica histórica y CRUD de categorías/establecimientos. El esquema por sí solo no implementa estos comportamientos.

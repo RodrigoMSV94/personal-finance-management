@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista mensual · Personal Finance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: navigation}"></div>
+<main class="container-fluid page-container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div><p class="eyebrow mb-1">PLANIFICACIÓN DEL HOGAR</p><h1 class="h2 mb-0">Lista de compras mensual</h1></div>
+        <form class="d-flex align-items-end gap-2" method="get">
+            <div><label for="period" class="form-label">Mes</label><input id="period" type="month" name="period" class="form-control" th:value="${selectedPeriod}"></div>
+            <button class="btn btn-outline-secondary" type="submit">Ver mes</button>
+        </form>
+    </div>
+    <div class="alert alert-warning" th:if="${periodError}" th:text="${periodError}"></div>
+    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <section class="panel-card mb-4">
+        <h2 class="h5 mb-3">Añadir producto</h2>
+        <form th:action="@{/shopping-list/items}" th:object="${itemForm}" method="post">
+            <input type="hidden" name="period" th:value="${selectedPeriod}">
+            <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-3"><label for="new-name" class="form-label">Producto</label><input id="new-name" th:field="*{name}" class="form-control" maxlength="120" required><div class="field-error" th:errors="*{name}"></div></div>
+                    <div class="col-6 col-md-1"><label for="new-quantity" class="form-label">Cantidad</label><input id="new-quantity" th:field="*{quantity}" type="number" min="0" step="0.001" class="form-control" required data-new-quantity><div class="field-error" th:errors="*{quantity}"></div></div>
+                    <div class="col-6 col-md-2"><label for="new-price" class="form-label">Precio unidad (€)</label><input id="new-price" th:field="*{unitPrice}" type="number" min="0" step="0.01" class="form-control" data-new-price><div class="field-error" th:errors="*{unitPrice}"></div></div>
+                <div class="col-6 col-md-2"><label for="new-store" class="form-label">Tienda</label><input id="new-store" th:field="*{storeName}" class="form-control" maxlength="120"></div>
+                <div class="col-6 col-md-3"><label for="new-notes" class="form-label">Observaciones</label><input id="new-notes" th:field="*{notes}" class="form-control" maxlength="500"></div>
+                <div class="col-6 col-md-1"><span class="form-label d-block">Total</span><strong data-new-total>0,00 €</strong></div>
+                <div class="col-6 col-md-1"><button class="btn btn-primary w-100" type="submit">Añadir</button></div>
+            </div>
+        </form>
+    </section>
+    <section class="panel-card mb-4">
+        <h2 class="h5 mb-2">Importar desde Google Sheets</h2>
+        <p class="text-secondary">Copia las filas de tu hoja (con o sin encabezado) y pégalas aquí. Se leen Producto, Cantidad, Precio por unidad, Tienda y Observaciones; el total se calcula automáticamente. Pega cada lista una sola vez.</p>
+        <form th:action="@{/shopping-list/import}" method="post">
+            <input type="hidden" name="period" th:value="${selectedPeriod}">
+            <label for="pastedItems" class="form-label">Filas copiadas (separadas por tabuladores)</label>
+            <textarea id="pastedItems" name="pastedItems" class="form-control mb-2" rows="5" maxlength="100000" required></textarea>
+            <button class="btn btn-outline-primary" type="submit">Importar productos</button>
+        </form>
+    </section>
+    <section class="panel-card p-0 overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unidad</th><th>Total</th><th>Tienda</th><th>Observaciones</th><th>Comprado</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${items}">
+                    <td data-label="Producto"><form th:id="|item-${item.id}|" th:action="@{/shopping-list/items/{id}(id=${item.id})}" method="post"></form><input th:attr="form=|item-${item.id}|" type="hidden" name="period" th:value="${selectedPeriod}"><input th:attr="form=|item-${item.id}|" name="name" class="form-control form-control-sm" maxlength="120" required th:value="${item.name}"></td>
+                    <td data-label="Cantidad"><input th:attr="form=|item-${item.id}|" name="quantity" type="number" min="0" step="0.001" class="form-control form-control-sm" required th:value="${item.quantity}" data-quantity></td>
+                    <td data-label="Precio unidad"><input th:attr="form=|item-${item.id}|" name="unitPrice" type="number" min="0" step="0.01" class="form-control form-control-sm" th:value="${item.unitPrice}" data-unit-price></td>
+                    <td class="text-nowrap" data-label="Total"><span data-total th:text="${#numbers.formatDecimal(item.total(), 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</span></td>
+                    <td data-label="Tienda"><input th:attr="form=|item-${item.id}|" name="storeName" class="form-control form-control-sm" maxlength="120" th:value="${item.storeName}"></td>
+                    <td data-label="Observaciones"><input th:attr="form=|item-${item.id}|" name="notes" class="form-control form-control-sm" maxlength="500" th:value="${item.notes}"></td>
+                    <td data-label="Comprado" class="text-center">
+                        <input th:attr="form=|item-${item.id}|" type="hidden" name="_purchased" value="on">
+                        <input th:attr="form=|item-${item.id}|" name="purchased" type="checkbox" class="form-check-input" value="true" th:checked="${item.purchased}" th:disabled="${item.movementId != null}" aria-label="Comprado">
+                    </td>
+                    <td data-label="Acciones" class="d-flex gap-1">
+                        <button th:attr="form=|item-${item.id}|" class="btn btn-sm btn-outline-primary" type="submit" th:disabled="${item.movementId != null}">Guardar</button>
+                        <button th:if="${item.movementId == null}" th:attr="form=|item-${item.id}|" class="btn btn-sm btn-outline-danger" type="submit" th:formaction="@{/shopping-list/items/{id}/delete(id=${item.id})}" formmethod="post" formnovalidate>×</button>
+                        <span th:if="${item.movementId != null}" class="badge text-bg-success align-self-center">Registrado</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(items)}"><td colspan="8" class="text-center py-4 text-secondary">No hay productos para este mes. Añade el primero.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel-card">
+        <h2 class="h5">Registrar compras como gastos</h2>
+        <p class="text-secondary">Marca los productos comprados y completa su precio. Si solo quieres conservar la lista, no uses esta acción.</p>
+        <form th:action="@{/shopping-list/register-purchases}" method="post" class="row g-2 align-items-end">
+            <input type="hidden" name="period" th:value="${selectedPeriod}">
+            <div class="col-12 col-md-4"><label for="expenseCategory" class="form-label">Categoría de gasto</label>
+                <select id="expenseCategory" name="categoryId" class="form-select" required>
+                    <option value="">Selecciona categoría</option>
+                    <option th:each="category : ${expenseCategories}" th:value="${category.id}" th:text="${category.name}"></option>
+                </select>
+            </div>
+            <div class="col-12 col-md-auto"><button class="btn btn-primary" type="submit" th:disabled="${#lists.isEmpty(expenseCategories)}">Registrar compras marcadas como gasto</button></div>
+        </form>
+    </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const euro = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.querySelectorAll("tr").forEach((row) => {
+        const quantity = row.querySelector("[data-quantity]");
+        const price = row.querySelector("[data-unit-price]");
+        const total = row.querySelector("[data-total]");
+        if (!quantity || !price || !total) return;
+        const updateTotal = () => {
+            const value = (Number(quantity.value) || 0) * (Number(price.value) || 0);
+            total.textContent = euro.format(value) + " €";
+        };
+        quantity.addEventListener("input", updateTotal);
+        price.addEventListener("input", updateTotal);
+        updateTotal();
+    });
+    const newQuantity = document.querySelector("[data-new-quantity]");
+    const newPrice = document.querySelector("[data-new-price]");
+    const newTotal = document.querySelector("[data-new-total]");
+    const updateNewTotal = () => {
+        newTotal.textContent = euro.format((Number(newQuantity.value) || 0) * (Number(newPrice.value) || 0)) + " €";
+    };
+    newQuantity.addEventListener("input", updateNewTotal);
+    newPrice.addEventListener("input", updateNewTotal);
+</script>
+</body>
+</html>

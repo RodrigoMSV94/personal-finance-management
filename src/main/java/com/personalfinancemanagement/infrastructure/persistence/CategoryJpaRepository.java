@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface CategoryJpaRepository extends JpaRepository<CategoryJpaEntity, Long> {
     List<CategoryJpaEntity> findByUserIdAndMovementTypeAndActiveTrueOrderByName(long userId, MovementType movementType);
-    Optional<CategoryJpaEntity> findByIdAndUserIdAndMovementType(Long id, long userId, MovementType movementType);
+    Optional<CategoryJpaEntity> findByIdAndUserIdAndMovementTypeAndActiveTrue(
+            Long id, long userId, MovementType movementType);
 }

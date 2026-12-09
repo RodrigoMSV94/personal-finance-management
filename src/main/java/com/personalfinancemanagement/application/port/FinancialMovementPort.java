@@ -7,9 +7,14 @@ import com.personalfinancemanagement.domain.movement.MovementType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface FinancialMovementPort {
     FinancialMovement save(FinancialMovement movement);
+
+    Optional<FinancialMovement> findByIdForUser(long id, long userId);
+
+    FinancialMovement updateForUser(long id, long userId, FinancialMovement movement);
 
     MovementPage findForUser(long userId, LocalDate from, LocalDate until, MovementType type, int page, int pageSize);
 

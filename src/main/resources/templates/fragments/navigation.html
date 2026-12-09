@@ -11,6 +11,8 @@
                 <a class="nav-link" th:href="@{/movements}">Movimientos</a>
                 <a class="nav-link" th:href="@{/movements/new(type='INCOME')}">Añadir ingreso</a>
                 <a class="nav-link" th:href="@{/movements/new(type='EXPENSE')}">Añadir gasto</a>
+                <a class="nav-link" th:href="@{/shopping-list}">Lista mensual</a>
+                <a class="nav-link" th:href="@{/fixed-expenses}">Gastos fijos</a>
             </div>
             <form th:action="@{/logout}" method="post">
                 <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>

@@ -19,10 +19,22 @@
         <label for="username" class="form-label">Correo electrónico</label>
         <input id="username" name="username" type="email" class="form-control mb-3" autocomplete="email" required>
         <label for="password" class="form-label">Contraseña</label>
-        <input id="password" name="password" type="password" class="form-control mb-4" autocomplete="current-password" required>
+        <div class="input-group mb-4">
+            <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button>
+        </div>
         <button class="btn btn-primary w-100" type="submit">Iniciar sesión</button>
     </form>
     <p class="text-center mt-4 mb-0">¿Aún no tienes cuenta? <a th:href="@{/register}">Regístrate</a></p>
 </main>
+<script>
+    document.querySelector("[data-toggle-password]").addEventListener("click", function () {
+        const password = document.getElementById("password");
+        const visible = password.type === "password";
+        password.type = visible ? "text" : "password";
+        this.textContent = visible ? "Ocultar" : "Mostrar";
+        this.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+    });
+</script>
 </body>
 </html>

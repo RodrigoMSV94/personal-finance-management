@@ -1,0 +1,173 @@
+package com.personalfinancemanagement.presentation.fixedexpense;
+
+import com.personalfinancemanagement.application.fixedexpense.FixedExpenseDraft;
+import com.personalfinancemanagement.application.fixedexpense.FixedExpenseService;
+import com.personalfinancemanagement.application.fixedexpense.FixedExpenseTemplate;
+import com.personalfinancemanagement.application.port.CategoryPort;
+import com.personalfinancemanagement.domain.movement.MovementType;
+import com.personalfinancemanagement.infrastructure.security.AuthenticatedUser;
+import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.Clock;
+import java.time.YearMonth;
+
+@Controller
+@RequestMapping("/fixed-expenses")
+public class FixedExpenseController {
+    private final FixedExpenseService fixedExpenseService;
+    private final CategoryPort categoryPort;
+    private final Clock clock;
+
+    public FixedExpenseController(FixedExpenseService fixedExpenseService, CategoryPort categoryPort, Clock clock) {
+        this.fixedExpenseService = fixedExpenseService;
+        this.categoryPort = categoryPort;
+        this.clock = clock;
+    }
+
+    @GetMapping
+    public String list(@AuthenticationPrincipal AuthenticatedUser user,
+                       @RequestParam(required = false) String period, Model model) {
+        YearMonth month = parseMonth(period, model);
+        model.addAttribute("selectedPeriod", month);
+        model.addAttribute("templates", fixedExpenseService.templates(user.id()));
+        model.addAttribute("drafts", fixedExpenseService.drafts(user.id(), month));
+        model.addAttribute("templateForm", new FixedExpenseForm());
+        model.addAttribute("categories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
+        return "fixed-expenses/list";
+    }
+
+    @PostMapping("/templates")
+    public String addTemplate(@AuthenticationPrincipal AuthenticatedUser user,
+                              @Valid @ModelAttribute("templateForm") FixedExpenseForm form,
+                              BindingResult result,
+                              @RequestParam String period,
+                              RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (result.hasErrors()) {
+            attributes.addFlashAttribute("errorMessage", "Revisa los datos del gasto fijo.");
+            return redirect(month);
+        }
+        try {
+            fixedExpenseService.saveTemplate(user.id(), toTemplate(null, form));
+            attributes.addFlashAttribute("successMessage", "Plantilla de gasto fijo guardada.");
+        } catch (IllegalArgumentException exception) {
+            attributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return redirect(month);
+    }
+
+    @PostMapping("/templates/{id}")
+    public String updateTemplate(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                                 @Valid @ModelAttribute FixedExpenseForm form, BindingResult result,
+                                 @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (result.hasErrors()) {
+            attributes.addFlashAttribute("errorMessage", "Revisa los datos del gasto fijo.");
+            return redirect(month);
+        }
+        try {
+            fixedExpenseService.saveTemplate(user.id(), toTemplate(id, form));
+            attributes.addFlashAttribute("successMessage", "Plantilla actualizada.");
+        } catch (IllegalArgumentException exception) {
+            attributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return redirect(month);
+    }
+
+    @PostMapping("/templates/{id}/deactivate")
+    public String deactivateTemplate(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                                     @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (!fixedExpenseService.deactivateTemplate(user.id(), id)) {
+            attributes.addFlashAttribute("errorMessage", "No se encontró la plantilla.");
+        } else {
+            attributes.addFlashAttribute("successMessage", "Plantilla desactivada; los borradores anteriores se conservan.");
+        }
+        return redirect(month);
+    }
+
+    @PostMapping("/drafts/generate")
+    public String generateDrafts(@AuthenticationPrincipal AuthenticatedUser user, @RequestParam String period,
+                                 RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        int created = fixedExpenseService.prepareDrafts(user.id(), month);
+        attributes.addFlashAttribute(created == 0 ? "errorMessage" : "successMessage",
+                created == 0 ? "No hay nuevas plantillas para copiar en este mes." :
+                        "Se crearon " + created + " borradores; revísalos antes de registrarlos.");
+        return redirect(month);
+    }
+
+    @PostMapping("/drafts/{id}")
+    public String updateDraft(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                              @Valid @ModelAttribute FixedExpenseForm form, BindingResult result,
+                              @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        if (result.hasErrors()) {
+            attributes.addFlashAttribute("errorMessage", "Revisa los datos del borrador.");
+            return redirect(month);
+        }
+        try {
+            fixedExpenseService.updateDraft(user.id(), id, new FixedExpenseDraft(id, null,
+                    form.getDescription(), form.getAmount(), form.getCategoryId(),
+                    form.getExpenseType(), form.getPaymentMethod(), form.getNotes(), null));
+            attributes.addFlashAttribute("successMessage", "Borrador actualizado.");
+        } catch (IllegalArgumentException exception) {
+            attributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return redirect(month);
+    }
+
+    @PostMapping("/drafts/{id}/register")
+    public String registerDraft(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                                @RequestParam String period, RedirectAttributes attributes) {
+        YearMonth month = parseMonth(period, attributes);
+        try {
+            return fixedExpenseService.registerDraft(user.id(), id)
+                    .map(draft -> {
+                        attributes.addFlashAttribute(draft.movementId() == null ? "errorMessage" : "successMessage",
+                                draft.movementId() == null ? "No se pudo registrar el gasto." : "Gasto registrado.");
+                        return redirect(month);
+                    })
+                    .orElseGet(() -> {
+                        attributes.addFlashAttribute("errorMessage", "No se encontró el borrador.");
+                        return redirect(month);
+                    });
+        } catch (IllegalArgumentException exception) {
+            attributes.addFlashAttribute("errorMessage", exception.getMessage());
+            return redirect(month);
+        }
+    }
+
+    private FixedExpenseTemplate toTemplate(Long id, FixedExpenseForm form) {
+        return new FixedExpenseTemplate(id, form.getDescription(), form.getAmount(),
+                form.getCategoryId(), form.getExpenseType(), form.getPaymentMethod(), form.getNotes());
+    }
+
+    private String redirect(YearMonth month) {
+        return "redirect:/fixed-expenses?period=" + month;
+    }
+
+    private YearMonth parseMonth(String period, Model model) {
+        try {
+            return period == null ? YearMonth.now(clock) : YearMonth.parse(period);
+        } catch (RuntimeException exception) {
+            model.addAttribute("periodError", "El mes seleccionado no es válido.");
+            return YearMonth.now(clock);
+        }
+    }
+
+    private YearMonth parseMonth(String period, RedirectAttributes attributes) {
+        try {
+            return YearMonth.parse(period);
+        } catch (RuntimeException exception) {
+            attributes.addFlashAttribute("errorMessage", "El mes seleccionado no es válido.");
+            return YearMonth.now(clock);
+        }
+    }
+}

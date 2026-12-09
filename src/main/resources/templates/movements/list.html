@@ -25,7 +25,7 @@
     <section class="panel-card p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Tipo</th><th class="text-end">Importe</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Tipo</th><th class="text-end">Importe</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="movement : ${movements.content}">
                     <td data-label="Fecha" th:text="${#temporals.format(movement.movementDate, 'dd/MM/yyyy')}">09/12/2026</td>
@@ -33,8 +33,9 @@
                     <td data-label="Categoría" th:text="${movement.categoryId == null ? 'Sin categoría' : movement.categoryId}">Alimentación</td>
                     <td data-label="Tipo" th:text="${movement.movementType.name() == 'INCOME' ? 'Ingreso' : 'Gasto'}">Gasto</td>
                     <td data-label="Importe" class="text-end fw-semibold" th:classappend="${movement.movementType.name() == 'INCOME' ? 'income' : 'expense'}" th:text="${#numbers.formatDecimal(movement.amount, 1, 'POINT', 2, 'COMMA')} + ' €'">1.250,50 €</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/movements/{id}/edit(id=${movement.id})}">Editar</a></td>
                 </tr>
-                <tr th:if="${movements.empty}"><td colspan="5" class="text-center py-5 text-secondary">No hay movimientos para este periodo.</td></tr>
+                <tr th:if="${movements.empty}"><td colspan="6" class="text-center py-5 text-secondary">No hay movimientos para este periodo.</td></tr>
                 </tbody>
             </table>
         </div>

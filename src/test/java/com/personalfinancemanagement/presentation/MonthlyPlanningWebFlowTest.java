@@ -1,0 +1,161 @@
+package com.personalfinancemanagement.presentation;
+
+import com.personalfinancemanagement.domain.movement.MovementType;
+import com.personalfinancemanagement.infrastructure.persistence.CategoryJpaRepository;
+import com.personalfinancemanagement.infrastructure.persistence.FixedExpenseDraftJpaRepository;
+import com.personalfinancemanagement.infrastructure.persistence.FinancialMovementJpaRepository;
+import com.personalfinancemanagement.infrastructure.persistence.ShoppingListItemJpaRepository;
+import com.personalfinancemanagement.infrastructure.persistence.UserJpaRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.math.BigDecimal;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:monthly-planning-migration;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.liquibase.enabled=false",
+        "spring.jpa.hibernate.ddl-auto=create-drop"
+})
+@AutoConfigureMockMvc
+class MonthlyPlanningWebFlowTest {
+    @Autowired private MockMvc mockMvc;
+    @Autowired private UserJpaRepository users;
+    @Autowired private CategoryJpaRepository categories;
+    @Autowired private ShoppingListItemJpaRepository shoppingItems;
+    @Autowired private FixedExpenseDraftJpaRepository expenseDrafts;
+    @Autowired private FinancialMovementJpaRepository movements;
+
+    @Test
+    void monthlyShoppingAndExpenseDraftsCanBeSavedAndConfirmedWithoutChangingThePriorMonth() throws Exception {
+        String email = "monthly-flow@example.com";
+        String password = "secure-test-password";
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Mostrar contraseña")));
+        mockMvc.perform(post("/register")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("email", email)
+                        .param("password", password)
+                        .param("displayName", "Test User"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?registered"));
+
+        MvcResult login = mockMvc.perform(post("/login")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("username", email)
+                        .param("password", password))
+                .andExpect(authenticated())
+                .andReturn();
+        MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
+        long userId = users.findByEmailIgnoreCase(email).orElseThrow().getId();
+        long expenseCategory = categories.findByUserIdAndMovementTypeAndActiveTrueOrderByName(userId, MovementType.EXPENSE)
+                .get(0).getId();
+
+        mockMvc.perform(get("/shopping-list").session(session).param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lista de compras mensual")));
+        mockMvc.perform(post("/shopping-list/items").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("name", "Arroz").param("quantity", "2")
+                        .param("unitPrice", "1.98").param("storeName", "Mercadona").param("notes", "Largo"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/shopping-list/import").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12")
+                        .param("pastedItems", "Producto\tCantidad\tPrecio Por Unidad\tTotal\tTienda\tObservaciones\n" +
+                                "Coca Cola\t4,00\t1,98 €\t7,90\tMercadona\tMaracuya"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/shopping-list").session(session).param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Coca Cola")))
+                .andExpect(content().string(containsString("Arroz")));
+        var imported = shoppingItems.findAll().stream()
+                .filter(row -> row.getProductName().equals("Coca Cola")).findFirst().orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("7.92"),
+                imported.getQuantity().multiply(imported.getUnitPrice()).setScale(2));
+
+        var item = shoppingItems.findAll().stream()
+                .filter(row -> row.getProductName().equals("Arroz")).findFirst().orElseThrow();
+        mockMvc.perform(post("/shopping-list/items/{id}", item.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("name", "Arroz").param("quantity", "2")
+                        .param("unitPrice", "1.98").param("storeName", "Mercadona").param("notes", "Largo")
+                        .param("purchased", "true"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/shopping-list/register-purchases").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("categoryId", Long.toString(expenseCategory)))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/fixed-expenses/templates").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("description", "Luz").param("amount", "45.00")
+                        .param("expenseType", "VARIABLE").param("categoryId", Long.toString(expenseCategory))
+                        .param("paymentMethod", "ABANCA"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/fixed-expenses/drafts/generate").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/fixed-expenses").session(session).param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Gastos de")));
+
+        var draft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).get(0);
+        mockMvc.perform(post("/fixed-expenses/drafts/{id}", draft.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2026-12").param("description", "Luz")
+                        .param("amount", "50.00").param("expenseType", "VARIABLE")
+                        .param("categoryId", Long.toString(expenseCategory)).param("paymentMethod", "ABANCA"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/fixed-expenses/drafts/{id}/register", draft.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2026-12"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/fixed-expenses/drafts/generate").session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()).param("period", "2027-01"))
+                .andExpect(status().is3xxRedirection());
+        var januaryDraft = expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2027, 1).get(0);
+        org.junit.jupiter.api.Assertions.assertEquals(new java.math.BigDecimal("50.00"), januaryDraft.getAmount());
+        mockMvc.perform(post("/fixed-expenses/drafts/{id}", januaryDraft.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("period", "2027-01").param("description", "Luz")
+                        .param("amount", "55.00").param("expenseType", "VARIABLE")
+                        .param("categoryId", Long.toString(expenseCategory)).param("paymentMethod", "ABANCA"))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertEquals(new java.math.BigDecimal("50.00"),
+                expenseDrafts.findByUserIdAndYearAndMonthOrderByDescription(userId, 2026, 12).get(0).getAmount());
+        mockMvc.perform(get("/movements").session(session).param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Editar")));
+
+        var movement = movements.findAll().get(0);
+        mockMvc.perform(get("/movements/{id}/edit", movement.getId()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Editar gasto")));
+        mockMvc.perform(post("/movements/{id}", movement.getId()).session(session)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("type", "EXPENSE").param("description", "Compra editada").param("amount", "4.50")
+                        .param("movementDate", "2026-12-31").param("categoryId", Long.toString(expenseCategory))
+                        .param("expenseType", "VARIABLE").param("paymentMethod", "BBVA")
+                        .param("notes", "Corregido"))
+                .andExpect(status().is3xxRedirection());
+
+        org.junit.jupiter.api.Assertions.assertEquals("Compra editada",
+                movements.findById(movement.getId()).orElseThrow().getDescription());
+        org.junit.jupiter.api.Assertions.assertEquals(2, movements.count());
+    }
+}

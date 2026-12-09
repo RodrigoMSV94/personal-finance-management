@@ -13,6 +13,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface FinancialMovementJpaRepository extends JpaRepository<FinancialMovementJpaEntity, Long> {
+    java.util.Optional<FinancialMovementJpaEntity> findByIdAndUserId(long id, long userId);
+
     @Query("""
         select m from FinancialMovementJpaEntity m
         where m.user.id = :userId
