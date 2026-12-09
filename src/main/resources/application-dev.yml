@@ -1,0 +1,10 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+  thymeleaf:
+    cache: false
+logging:
+  level:
+    com.personalfinancemanagement: INFO
+    org.springframework.security: INFO

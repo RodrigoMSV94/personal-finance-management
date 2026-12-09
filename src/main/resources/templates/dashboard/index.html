@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel · Personal Finance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: navigation}"></div>
+<main class="container-fluid page-container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="eyebrow mb-1">TU RESUMEN FINANCIERO</p>
+            <h1 class="h2 mb-1">Hola, <span th:text="${user.displayName}">usuario</span></h1>
+            <p class="text-secondary mb-0">Este es el resumen de tus finanzas personales.</p>
+        </div>
+        <form method="get" th:action="@{/}" class="period-filter">
+            <label for="period" class="form-label mb-1">Periodo</label>
+            <input id="period" name="period" type="month" class="form-control" th:value="${selectedPeriod}">
+        </form>
+    </div>
+    <div class="alert alert-warning" th:if="${periodError}" th:text="${periodError}"></div>
+    <section class="stats-grid" aria-label="Indicadores del periodo">
+        <article class="stat-card"><span class="stat-label">Ingresos</span><strong class="stat-value income" th:text="${#numbers.formatDecimal(summary.income, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong><span class="stat-icon income-icon"><i class="bi bi-arrow-down-left"></i></span></article>
+        <article class="stat-card"><span class="stat-label">Gastos</span><strong class="stat-value expense" th:text="${#numbers.formatDecimal(summary.expenses, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong><span class="stat-icon expense-icon"><i class="bi bi-arrow-up-right"></i></span></article>
+        <article class="stat-card"><span class="stat-label">Balance del mes</span><strong class="stat-value" th:classappend="${summary.balance.signum() >= 0 ? ' income' : ' expense'}" th:text="${#numbers.formatDecimal(summary.balance, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong><span class="stat-icon balance-icon"><i class="bi bi-wallet2"></i></span></article>
+        <article class="stat-card"><span class="stat-label">Tasa de ahorro</span><strong class="stat-value" th:text="${#numbers.formatDecimal(summary.savingsRate, 1, 'POINT', 2, 'COMMA')} + ' %'">0,00 %</strong><span class="stat-icon savings-icon"><i class="bi bi-piggy-bank"></i></span></article>
+    </section>
+    <section class="stats-grid secondary-stats mt-3" aria-label="Desglose de gastos">
+        <article class="mini-stat"><span>Fijos</span><strong th:text="${#numbers.formatDecimal(summary.fixedExpenses, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong></article>
+        <article class="mini-stat"><span>Variables</span><strong th:text="${#numbers.formatDecimal(summary.variableExpenses, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong></article>
+        <article class="mini-stat"><span>Ocasionales</span><strong th:text="${#numbers.formatDecimal(summary.occasionalExpenses, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong></article>
+        <article class="mini-stat"><span>Gastos hormiga</span><strong th:text="${#numbers.formatDecimal(summary.antExpenses, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong></article>
+        <article class="mini-stat"><span>Operaciones</span><strong th:text="${summary.movementCount}">0</strong></article>
+    </section>
+    <section class="row g-3 mt-2">
+        <div class="col-12 col-xl-7">
+            <article class="panel-card h-100">
+                <div class="panel-heading"><div><h2 class="h5 mb-1">Ingresos y gastos</h2><p class="text-secondary small mb-0">Totales del mes seleccionado</p></div></div>
+                <div class="chart-wrap"><canvas id="incomeExpenseChart" aria-label="Gráfico de ingresos frente a gastos"></canvas></div>
+            </article>
+        </div>
+        <div class="col-12 col-xl-5">
+            <article class="panel-card h-100">
+                <div class="panel-heading"><div><h2 class="h5 mb-1">Gastos por categoría</h2><p class="text-secondary small mb-0">Distribución del periodo</p></div></div>
+                <div class="chart-wrap"><canvas id="categoryChart" aria-label="Gráfico de gastos por categoría"></canvas></div>
+                <p class="text-secondary small mb-0" th:if="${#lists.isEmpty(summary.expensesByCategory)}">Aún no hay gastos registrados en este periodo.</p>
+            </article>
+        </div>
+    </section>
+    <section class="insight-card mt-3">
+        <span class="insight-icon"><i class="bi bi-lightbulb"></i></span>
+        <div><h2 class="h6 mb-1">Tu balance del periodo</h2>
+            <p class="mb-0" th:if="${summary.movementCount == 0}">Todavía no hay datos suficientes. Registra tus movimientos para ver información financiera real.</p>
+            <p class="mb-0" th:if="${summary.movementCount > 0 and summary.balance.signum() >= 0}">Has ingresado más de lo que has gastado en este periodo.</p>
+            <p class="mb-0" th:if="${summary.movementCount > 0 and summary.balance.signum() < 0}">Este periodo has gastado más de lo que has ingresado.</p>
+        </div>
+    </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const incomeValue = [[${summary.income}]];
+    const expenseValue = [[${summary.expenses}]];
+    const categoryNames = [[${summary.expensesByCategory.![categoryName]}]];
+    const categoryValues = [[${summary.expensesByCategory.![amount]}]];
+    const euro = value => new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'}).format(value);
+    new Chart(document.getElementById('incomeExpenseChart'), {
+        type: 'bar',
+        data: {labels: ['Ingresos', 'Gastos'], datasets: [{data: [incomeValue, expenseValue], backgroundColor: ['#22a06b', '#e56a70'], borderRadius: 8, maxBarThickness: 72}]},
+        options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: item => euro(item.raw)}}}, scales: {y: {beginAtZero: true, ticks: {callback: value => euro(value)}}}}
+    });
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {labels: categoryNames, datasets: [{data: categoryValues, backgroundColor: ['#5865d8', '#22a06b', '#f4aa48', '#e56a70', '#57a6d8', '#a079c9', '#56b5a2', '#e18c55'], borderWidth: 0}]},
+        options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom'}, tooltip: {callbacks: {label: item => `${item.label}: ${euro(item.raw)}`}}}}
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

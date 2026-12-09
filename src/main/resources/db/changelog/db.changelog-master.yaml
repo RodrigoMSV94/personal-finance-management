@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-initial-financial-schema
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/001-initial-schema.sql
+            relativeToChangelogFile: false
