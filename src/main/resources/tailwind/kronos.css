@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
+
+html {
+  background: #141317;
+}
+
+body {
+  min-height: 100vh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  line-height: 1;
+  vertical-align: middle;
+  font-feature-settings: "liga";
+}
+
+.kronos-input {
+  min-height: 48px;
+  border: 1px solid #3a383d;
+  border-radius: 4px;
+  background: #0f0e12;
+  color: #e6e1e7;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.kronos-input::placeholder {
+  color: #8c8891;
+  opacity: 1;
+}
+
+.kronos-input:focus {
+  border-color: #ffb690;
+  outline: 1px solid #ffb690;
+}
+
+.auth-card {
+  max-width: 420px;
+}
+
+.auth-panel {
+  padding: 28px;
+}
+
+.auth-form {
+  gap: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-panel {
+    padding: 20px;
+  }
+}

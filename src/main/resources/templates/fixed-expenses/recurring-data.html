@@ -1,0 +1,457 @@
+﻿<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/kronos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresos y Gastos Fijos — KRONOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Sidebar Desktop (Portátil) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant justify-between p-lg">
+      <div class="flex flex-col gap-xl">
+        <div class="flex items-center gap-sm pb-md border-b border-outline-variant">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">query_stats</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface tracking-tight">KRONOS</span>
+            <span class="font-mono text-mono-sm text-outline">FINANZAS v2.4</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <a th:href="@{/dashboard}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a th:href="@{/lienzo}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">view_column</span>
+            <span>Lienzo Mensual</span>
+          </a>
+          <a th:href="@{/gastos-fijos}" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-surface-container-high text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">receipt_long</span>
+            <span>Datos Fijos</span>
+          </a>
+          <a th:href="@{/lista-mensual}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+            <span>Lista Mensual</span>
+          </a>
+          <a th:href="@{/compras-futuras}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">bookmark_add</span>
+            <span>Compras Futuras</span>
+          </a>
+          <a th:href="@{/prestamos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+            <span>Préstamos</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center font-headline text-label-lg text-secondary shrink-0">
+            <span th:text="${#strings.substring(currentUser.displayName, 0, 1)}">U</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-on-surface truncate" th:text="${currentUser.displayName}">Usuario</span>
+            <span class="font-mono text-mono-sm text-outline truncate" th:text="${currentUser.email}">usuario@kronos.app</span>
+          </div>
+        </div>
+        <form th:action="@{/logout}" method="post"><button type="submit" aria-label="Cerrar sesión" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md">logout</span>
+        </button></form>
+      </div>
+    </aside>
+
+    <!-- Mobile & Tablet Top Bar -->
+    <header class="lg:hidden sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-md py-sm flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">query_stats</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface">KRONOS</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="font-mono text-mono-sm text-primary bg-surface-container px-sm py-xs rounded border border-outline-variant tabular-nums" th:text="${#numbers.formatDecimal(templateExpenseTotal, 1, 2) + ' €'}">0,00 €</span>
+        <button type="button" aria-label="Abrir menú" aria-expanded="false" data-kronos-menu-button class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-title-md">menu</span>
+        </button>
+      </div>
+    </header>
+    <nav th:replace="~{fragments/layout :: compactMenu('fixed')}"></nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-md md:p-lg lg:p-xl pb-2xl lg:pb-xl flex flex-col gap-xl max-w-7xl mx-auto w-full">
+
+      <!-- Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-lg border-b border-outline-variant pb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase">Plantillas recurrentes · Reutilización mensual</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Ingresos y gastos fijos
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+            Guarda tus ingresos y gastos recurrentes, filtra tus datos y elige cuáles incluir en cada mes.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <label class="font-label text-label-sm text-on-surface-variant">Mes de destino
+            <input type="month" name="period" form="apply-templates" th:value="${selectedPeriod}" class="kronos-input">
+          </label>
+          <button id="btn-apply-fixed" form="apply-templates" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">playlist_add_check</span>
+            <span data-design-text-token="label-lg">Aplicar al lienzo</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Add New Recurring Data Form -->
+      <section class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-on-surface">Nuevo dato fijo</h2>
+        <form id="form-new-fixed" th:action="@{/fixed-expenses/templates}" th:object="${templateForm}" method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-md items-end">
+          <label class="flex flex-col gap-xs sm:col-span-2">
+            <span class="font-label text-label-sm text-on-surface-variant">Concepto</span>
+            <input id="fixed-name" th:field="*{description}" type="text" required placeholder="Ej. Netflix, Gimnasio, Jazztel..." class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Monto base (€)</span>
+            <input id="fixed-amount" th:field="*{amount}" type="number" step="0.01" min="0" required placeholder="55.00" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Categoría</span>
+            <select id="template-category" th:field="*{categoryId}" required class="kronos-input">
+              <optgroup label="Gastos"><option th:each="category : ${expenseCategories}" th:value="${category.id}" th:attr="data-movement-type='EXPENSE'" th:text="${category.name}">Categoría</option></optgroup>
+              <optgroup label="Ingresos"><option th:each="category : ${incomeCategories}" th:value="${category.id}" th:attr="data-movement-type='INCOME'" th:text="${category.name}">Categoría</option></optgroup>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Tipo de dato</span>
+            <select id="template-movement-type" th:field="*{movementType}" class="kronos-input"><option value="EXPENSE">Gasto fijo</option><option value="INCOME">Ingreso fijo</option></select>
+          </label>
+          <input type="hidden" name="expenseType" value="FIXED">
+          <label id="template-payment-method-field" class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Método de pago</span>
+            <select th:field="*{paymentMethod}" class="kronos-input"><option value="BANK_TRANSFER">Transferencia</option><option value="DIRECT_DEBIT">Domiciliación</option><option value="CASH">Efectivo</option><option value="DEBIT_CARD">Tarjeta débito</option><option value="CREDIT_CARD">Tarjeta crédito</option></select>
+          </label>
+          <div class="flex items-end">
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:text-primary font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">add</span>
+              <span>Guardar</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Summary & List -->
+      <section class="flex flex-col gap-md">
+        <nav aria-label="Filtrar datos fijos" class="flex flex-wrap gap-sm">
+          <a th:href="@{/gastos-fijos(filter='ALL',period=${selectedPeriod})}"
+             th:class="${templateFilter == 'ALL' ? 'px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-md' : 'px-md py-sm rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-md'}"
+             th:attr="aria-current=${templateFilter == 'ALL' ? 'page' : null}">
+            Todos (<span th:text="${templateExpenseCount + templateIncomeCount}">0</span>)
+          </a>
+          <a th:href="@{/gastos-fijos(filter='EXPENSE',period=${selectedPeriod})}"
+             th:class="${templateFilter == 'EXPENSE' ? 'px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-md' : 'px-md py-sm rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-md'}"
+             th:attr="aria-current=${templateFilter == 'EXPENSE' ? 'page' : null}">
+            Gastos (<span th:text="${templateExpenseCount}">0</span>)
+          </a>
+          <a th:href="@{/gastos-fijos(filter='INCOME',period=${selectedPeriod})}"
+             th:class="${templateFilter == 'INCOME' ? 'px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-md' : 'px-md py-sm rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-md'}"
+             th:attr="aria-current=${templateFilter == 'INCOME' ? 'page' : null}">
+            Ingresos (<span th:text="${templateIncomeCount}">0</span>)
+          </a>
+        </nav>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm bg-surface-container-high border border-outline-variant rounded p-md">
+          <span id="fixed-selected-count" class="font-label text-label-lg text-on-surface">Marca los datos fijos que deseas incluir</span>
+          <div class="flex items-center gap-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Total seleccionado:</span>
+            <span id="fixed-selected-total" class="font-mono text-mono-lg text-primary tabular-nums">Importe editable por mes</span>
+          </div>
+        </div>
+
+        <div id="fixed-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch" th:remove="all">
+          <!-- Item 1 -->
+          <article class="fixed-item bg-surface-container border border-primary rounded p-lg flex flex-col justify-between gap-md" data-selected="true">
+            <div class="flex items-start justify-between gap-md">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" checked class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Alquiler del piso</span>
+                  <span class="font-mono text-mono-sm text-outline">Transferencia · Día 1</span>
+                </div>
+              </label>
+              <span class="font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Activo</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+              <input type="number" step="0.01" value="780.00" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </article>
+
+          <!-- Item 2: Jazztel (editable month to month) -->
+          <article class="fixed-item bg-surface-container border border-primary rounded p-lg flex flex-col justify-between gap-md" data-selected="true">
+            <div class="flex items-start justify-between gap-md">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" checked class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Jazztel Fibra + Móvil</span>
+                  <span class="font-mono text-mono-sm text-outline">Domiciliado · Ene 55€ → Feb 60€</span>
+                </div>
+              </label>
+              <span class="font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Activo</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+              <input type="number" step="0.01" value="60.00" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-primary focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </article>
+
+          <!-- Item 3 -->
+          <article class="fixed-item bg-surface-container border border-primary rounded p-lg flex flex-col justify-between gap-md" data-selected="true">
+            <div class="flex items-start justify-between gap-md">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" checked class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Academia de inglés</span>
+                  <span class="font-mono text-mono-sm text-tertiary">Efectivo · Mensual</span>
+                </div>
+              </label>
+              <span class="font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Activo</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+              <input type="number" step="0.01" value="85.00" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </article>
+
+          <!-- Item 4 -->
+          <article class="fixed-item bg-surface-container border border-primary rounded p-lg flex flex-col justify-between gap-md" data-selected="true">
+            <div class="flex items-start justify-between gap-md">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" checked class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Préstamo vehículo</span>
+                  <span class="font-mono text-mono-sm text-outline">Domiciliado · Cuota 18/48</span>
+                </div>
+              </label>
+              <span class="font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Activo</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+              <input type="number" step="0.01" value="150.00" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </article>
+
+          <!-- Item 5 -->
+          <article class="fixed-item bg-surface-container border border-primary rounded p-lg flex flex-col justify-between gap-md" data-selected="true">
+            <div class="flex items-start justify-between gap-md">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" checked class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Seguro hogar</span>
+                  <span class="font-mono text-mono-sm text-outline">Domiciliado · Día 12</span>
+                </div>
+              </label>
+              <span class="font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Activo</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+              <input type="number" step="0.01" value="45.00" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </article>
+
+          <!-- Item 6 (Unselected example: Netflix) -->
+          <article class="fixed-item bg-surface-container-low border border-outline-variant rounded p-lg flex flex-col justify-between gap-md" data-selected="false">
+            <div class="flex items-start justify-between gap-md">
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="checkbox" class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Netflix Estándar</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">Tarjeta · Pausado este mes</span>
+                </div>
+              </label>
+              <span class="font-mono text-mono-sm text-on-surface-variant bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Omitido</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+              <input type="number" step="0.01" value="12.99" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+        <article th:each="template : ${templates}" class="fixed-item bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-md"
+                 th:classappend="${template.active ? '' : 'opacity-60 bg-surface-container-low'}"
+                 th:attr="data-active=${template.active}">
+          <input type="hidden" form="apply-templates" name="templateIds" th:value="${template.id}">
+          <div class="flex items-start justify-between gap-md">
+            <label class="flex items-center gap-sm cursor-pointer">
+              <input type="checkbox" form="apply-templates" name="selectedTemplateIds" th:value="${template.id}" th:disabled="${!template.active}" class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">
+              <span class="font-title text-title-md" th:classappend="${template.active ? 'text-on-surface' : 'text-outline'}" th:text="${template.description}">Dato recurrente</span>
+            </label>
+            <span class="font-mono text-mono-sm px-sm py-xs rounded border"
+                  th:classappend="${template.active ? 'text-secondary border-secondary' : 'text-outline border-outline-variant'}"
+                  th:text="${template.active ? 'Activo' : 'Desactivado'}">Activo</span>
+          </div>
+          <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>
+            <input type="number" form="apply-templates" name="amounts" min="0" step="0.01" th:value="${template.amount}" th:readonly="${!template.active}" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+          <form th:action="@{/fixed-expenses/templates/{id}(id=${template.id})}" method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-sm border-t border-outline-variant pt-sm">
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Editar nombre</span><input name="description" th:value="${template.description}" required class="kronos-input"></label>
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Importe base</span><input name="amount" type="number" step="0.01" min="0" th:value="${template.amount}" required class="kronos-input"></label>
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Categoría</span>
+              <select name="categoryId" required class="kronos-input"><option th:each="category : ${template.movementType.name() == 'INCOME' ? incomeCategories : expenseCategories}" th:value="${category.id}" th:text="${category.name}" th:selected="${category.id == template.categoryId}">Categoría</option></select>
+            </label>
+            <input type="hidden" name="movementType" th:value="${template.movementType}">
+            <input type="hidden" name="expenseType" th:value="${template.expenseType}">
+            <input th:if="${template.movementType.name() == 'EXPENSE'}" type="hidden" name="paymentMethod" th:value="${template.paymentMethod}">
+            <input type="hidden" name="notes" th:value="${template.notes}">
+            <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Guardar cambios</button>
+          </form>
+          <div class="flex gap-sm">
+            <form th:if="${template.active}" th:action="@{/fixed-expenses/templates/{id}/deactivate(id=${template.id})}" method="post"><button type="submit" class="font-label text-label-sm text-on-surface-variant">Desactivar</button></form>
+            <form th:unless="${template.active}" th:action="@{/fixed-expenses/templates/{id}/activate(id=${template.id})}" method="post"><button type="submit" class="font-label text-label-sm text-secondary">Reactivar</button></form>
+            <form th:action="@{/fixed-expenses/templates/{id}/delete(id=${template.id})}" method="post"><button type="submit" class="font-label text-label-sm text-error">Eliminar</button></form>
+          </div>
+        </article>
+        <p th:if="${#lists.isEmpty(templates) and templateFilter == 'ALL'}" class="font-body text-body-md text-on-surface-variant">Aún no tienes datos fijos. Añade uno con el formulario.</p>
+        <p th:if="${#lists.isEmpty(templates) and templateFilter == 'EXPENSE'}" class="font-body text-body-md text-on-surface-variant">No tienes gastos fijos guardados.</p>
+        <p th:if="${#lists.isEmpty(templates) and templateFilter == 'INCOME'}" class="font-body text-body-md text-on-surface-variant">No tienes ingresos fijos guardados.</p>
+      </div>
+      <form id="apply-templates" th:action="@{/gastos-fijos/apply}" method="post">
+        <input type="hidden" name="period" th:value="${selectedPeriod}">
+      </form>
+    </main>
+
+    <!-- Mobile & Tablet Bottom Navigation Dock -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-sm py-xs grid grid-cols-5 gap-xs">
+      <a th:href="@{/dashboard}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">dashboard</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a th:href="@{/lienzo}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">view_column</span>
+        <span class="font-label text-label-sm">Lienzo</span>
+      </a>
+      <a th:href="@{/gastos-fijos}" aria-current="page" class="flex flex-col items-center justify-center py-xs rounded text-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">receipt_long</span>
+        <span class="font-label text-label-sm">Datos fijos</span>
+      </a>
+      <a th:href="@{/lista-mensual}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+        <span class="font-label text-label-sm">Lista</span>
+      </a>
+      <a th:href="@{/prestamos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+        <span class="font-label text-label-sm">Préstamos</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script th:remove="all">
+    (function () {
+      function recalcFixed() {
+        const items = document.querySelectorAll('.fixed-item');
+        let total = 0;
+        let activeCount = 0;
+        items.forEach(function (card) {
+          const check = card.querySelector('.fixed-check');
+          const val = parseFloat(card.querySelector('.fixed-val').value) || 0;
+          const badge = card.querySelector('span.bg-surface-container-lowest');
+          if (check.checked) {
+            total += val;
+            activeCount++;
+            card.classList.remove('border-outline-variant', 'bg-surface-container-low');
+            card.classList.add('border-primary', 'bg-surface-container');
+            if (badge) {
+              badge.textContent = 'Activo';
+              badge.className = 'font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant';
+            }
+          } else {
+            card.classList.add('border-outline-variant', 'bg-surface-container-low');
+            card.classList.remove('border-primary', 'bg-surface-container');
+            if (badge) {
+              badge.textContent = 'Omitido';
+              badge.className = 'font-mono text-mono-sm text-on-surface-variant bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant';
+            }
+          }
+        });
+        document.getElementById('fixed-selected-count').textContent = activeCount + ' de ' + items.length + ' gastos seleccionados para este mes';
+        document.getElementById('fixed-selected-total').textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      }
+
+      document.getElementById('fixed-grid').addEventListener('change', recalcFixed);
+      document.getElementById('fixed-grid').addEventListener('input', recalcFixed);
+
+      document.getElementById('form-new-fixed').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('fixed-name').value.trim();
+        const amount = parseFloat(document.getElementById('fixed-amount').value);
+        if (!name || isNaN(amount)) return;
+
+        const article = document.createElement('article');
+        article.className = 'fixed-item bg-surface-container border border-primary rounded p-lg flex flex-col justify-between gap-md';
+        article.innerHTML =
+          '<div class="flex items-start justify-between gap-md">' +
+            '<label class="flex items-center gap-sm cursor-pointer">' +
+              '<input type="checkbox" checked class="fixed-check w-5 h-5 rounded bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-primary">' +
+              '<div class="flex flex-col">' +
+                '<span class="font-title text-title-md text-on-surface"></span>' +
+                '<span class="font-mono text-mono-sm text-outline">Recurrente · Nuevo</span>' +
+              '</div>' +
+            '</label>' +
+            '<span class="font-mono text-mono-sm text-secondary bg-surface-container-lowest px-sm py-xs rounded border border-outline-variant">Activo</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">' +
+            '<span class="font-label text-label-sm text-on-surface-variant">Monto para este mes (€)</span>' +
+            '<input type="number" step="0.01" class="fixed-val w-32 text-right rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">' +
+          '</div>';
+        article.querySelector('.font-title').textContent = name;
+        article.querySelector('.fixed-val').value = amount.toFixed(2);
+        document.getElementById('fixed-grid').prepend(article);
+        e.target.reset();
+        recalcFixed();
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const movementType = document.getElementById('template-movement-type');
+      const category = document.getElementById('template-category');
+      const paymentMethodField = document.getElementById('template-payment-method-field');
+      if (!movementType || !category || !paymentMethodField) return;
+      const paymentMethod = paymentMethodField.querySelector('select');
+
+      function syncCategories() {
+        const selectedType = movementType.value;
+        const isExpense = selectedType === 'EXPENSE';
+        paymentMethodField.hidden = !isExpense;
+        paymentMethod.disabled = !isExpense;
+        const options = Array.from(category.options).filter(function (option) {
+          return option.dataset.movementType;
+        });
+        options.forEach(function (option) {
+          option.disabled = option.dataset.movementType !== selectedType;
+        });
+        if (!category.selectedOptions.length || category.selectedOptions[0].disabled) {
+          const firstAvailable = options.find(function (option) {
+            return !option.disabled;
+          });
+          if (firstAvailable) category.value = firstAvailable.value;
+        }
+      }
+
+      movementType.addEventListener('change', syncCategories);
+      syncCategories();
+    })();
+  </script>
+
+<th:block th:replace="~{fragments/layout :: mobileMenu}"></th:block>
+<th:block th:replace="~{fragments/layout :: feedback}"></th:block>
+</body></html>

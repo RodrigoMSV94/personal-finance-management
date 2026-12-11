@@ -1,0 +1,2 @@
+ALTER TABLE fixed_expense_drafts
+    ADD COLUMN active BOOLEAN NOT NULL DEFAULT TRUE;

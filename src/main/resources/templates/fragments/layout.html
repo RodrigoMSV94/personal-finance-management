@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">KRONOS Finance</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/kronos.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+        .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1!important; overflow:hidden; white-space:nowrap; direction:ltr; vertical-align:middle; font-feature-settings:'liga'; }
+        html { background:#141317; }
+        body { min-height:100vh; font-variant-numeric:tabular-nums; }
+        .kronos-shell { min-height:100vh; }
+        .kronos-sidebar { width:240px; }
+        .kronos-input { background:#0F0E12; border:1px solid #3A383D; border-radius:4px; color:#E6E1E7; padding:8px 16px; }
+        .kronos-input:focus { border-color:#FFB690; outline:1px solid #FFB690; }
+        .kronos-nav-link[aria-current="page"] { color:#FFB690; background:#2B292E; border-left:2px solid #F97316; }
+        .kronos-bottom-nav a[aria-current="page"] { color:#FFB690; }
+        .kronos-menu[hidden] { display:none; }
+        @media (max-width:1023px) {
+            .kronos-sidebar { display:none; }
+            .kronos-content { padding-bottom:88px; }
+        }
+        @media (max-width:639px) {
+            .kronos-bottom-nav a span:last-child { font-size:10px; }
+            .kronos-content { padding-bottom:96px; }
+        }
+        @media (prefers-reduced-motion:reduce) {
+            *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
+        }
+    </style>
+</head>
+<body>
+<aside th:fragment="sidebar(activeTab)" class="kronos-sidebar hidden lg:flex lg:flex-col lg:shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant px-lg py-xl">
+    <a th:href="@{/dashboard}" class="flex items-center gap-sm mb-2xl no-underline text-on-surface">
+        <span class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md">query_stats</span>
+        </span>
+        <span class="flex flex-col"><strong class="font-headline text-title-md">KRONOS</strong><small class="font-mono text-mono-sm text-outline">FINANCE</small></span>
+    </a>
+    <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+        <a th:href="@{/dashboard}" class="kronos-nav-link flex items-center gap-md px-md py-sm rounded text-on-surface-variant no-underline hover:bg-surface-container hover:text-on-surface" th:attr="aria-current=${activeTab == 'dashboard' ? 'page' : null}">
+            <span class="material-symbols-outlined">space_dashboard</span><span class="font-label text-label-lg">Resumen</span>
+        </a>
+        <a th:href="@{/lienzo}" class="kronos-nav-link flex items-center gap-md px-md py-sm rounded text-on-surface-variant no-underline hover:bg-surface-container hover:text-on-surface" th:attr="aria-current=${activeTab == 'lienzo' ? 'page' : null}">
+            <span class="material-symbols-outlined">view_kanban</span><span class="font-label text-label-lg">Lienzo mensual</span>
+        </a>
+        <a th:href="@{/gastos-fijos}" class="kronos-nav-link flex items-center gap-md px-md py-sm rounded text-on-surface-variant no-underline hover:bg-surface-container hover:text-on-surface" th:attr="aria-current=${activeTab == 'fixed' ? 'page' : null}">
+            <span class="material-symbols-outlined">event_repeat</span><span class="font-label text-label-lg">Gastos fijos</span>
+        </a>
+        <a th:href="@{/lista-mensual}" class="kronos-nav-link flex items-center gap-md px-md py-sm rounded text-on-surface-variant no-underline hover:bg-surface-container hover:text-on-surface" th:attr="aria-current=${activeTab == 'shopping' ? 'page' : null}">
+            <span class="material-symbols-outlined">shopping_basket</span><span class="font-label text-label-lg">Lista mensual</span>
+        </a>
+        <a th:href="@{/compras-futuras}" class="kronos-nav-link flex items-center gap-md px-md py-sm rounded text-on-surface-variant no-underline hover:bg-surface-container hover:text-on-surface" th:attr="aria-current=${activeTab == 'future' ? 'page' : null}">
+            <span class="material-symbols-outlined">bookmark</span><span class="font-label text-label-lg">Compras futuras</span>
+        </a>
+        <a th:href="@{/prestamos}" class="kronos-nav-link flex items-center gap-md px-md py-sm rounded text-on-surface-variant no-underline hover:bg-surface-container hover:text-on-surface" th:attr="aria-current=${activeTab == 'loans' ? 'page' : null}">
+            <span class="material-symbols-outlined">payments</span><span class="font-label text-label-lg">Préstamos</span>
+        </a>
+    </nav>
+    <div class="mt-auto pt-xl border-t border-outline-variant">
+        <p class="font-label text-label-sm text-on-surface truncate" th:text="${currentUser.displayName}">Usuario</p>
+        <p class="font-mono text-mono-sm text-outline truncate" th:text="${currentUser.email}">usuario@kronos.app</p>
+        <form th:action="@{/logout}" method="post" class="mt-md">
+            <button type="submit" class="w-full flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:text-error hover:bg-surface-container font-label text-label-sm">
+                <span class="material-symbols-outlined">logout</span>Cerrar sesión
+            </button>
+        </form>
+    </div>
+</aside>
+<header th:fragment="topbar(activeTab)" class="lg:hidden sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-md py-sm">
+    <div class="flex items-center justify-between gap-md">
+        <a th:href="@{/dashboard}" class="flex items-center gap-sm no-underline text-on-surface">
+            <span class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined">query_stats</span></span>
+            <span class="font-headline text-title-md">KRONOS <span class="text-primary">FINANCE</span></span>
+        </a>
+        <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface" aria-label="Abrir menú" aria-expanded="false" data-kronos-menu-button>
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+    </div>
+    <nav class="kronos-menu absolute inset-x-0 top-full bg-surface-container-lowest border-b border-outline-variant p-md flex flex-col gap-xs" aria-label="Menú compacto" hidden data-kronos-menu>
+        <a th:href="@{/dashboard}" class="px-md py-sm text-on-surface-variant no-underline" th:attr="aria-current=${activeTab == 'dashboard' ? 'page' : null}">Resumen</a>
+        <a th:href="@{/lienzo}" class="px-md py-sm text-on-surface-variant no-underline" th:attr="aria-current=${activeTab == 'lienzo' ? 'page' : null}">Lienzo mensual</a>
+        <a th:href="@{/gastos-fijos}" class="px-md py-sm text-on-surface-variant no-underline" th:attr="aria-current=${activeTab == 'fixed' ? 'page' : null}">Gastos fijos</a>
+        <a th:href="@{/lista-mensual}" class="px-md py-sm text-on-surface-variant no-underline" th:attr="aria-current=${activeTab == 'shopping' ? 'page' : null}">Lista mensual</a>
+        <a th:href="@{/compras-futuras}" class="px-md py-sm text-on-surface-variant no-underline" th:attr="aria-current=${activeTab == 'future' ? 'page' : null}">Compras futuras</a>
+        <a th:href="@{/prestamos}" class="px-md py-sm text-on-surface-variant no-underline" th:attr="aria-current=${activeTab == 'loans' ? 'page' : null}">Préstamos</a>
+        <div class="px-md py-sm border-t border-outline-variant">
+            <p class="font-label text-label-sm text-on-surface" th:text="${currentUser.displayName}">Usuario</p>
+            <p class="font-mono text-mono-sm text-outline" th:text="${currentUser.email}">usuario@kronos.app</p>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="mt-sm text-error font-label text-label-sm">Cerrar sesión</button></form>
+        </div>
+    </nav>
+</header>
+<nav th:fragment="bottomNav(activeTab)" aria-label="Navegación móvil" class="kronos-bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant grid grid-cols-5 px-xs py-sm">
+    <a th:href="@{/dashboard}" class="flex flex-col items-center gap-xs py-xs text-outline no-underline" th:attr="aria-current=${activeTab == 'dashboard' ? 'page' : null}"><span class="material-symbols-outlined">space_dashboard</span><span>Panel</span></a>
+    <a th:href="@{/lienzo}" class="flex flex-col items-center gap-xs py-xs text-outline no-underline" th:attr="aria-current=${activeTab == 'lienzo' ? 'page' : null}"><span class="material-symbols-outlined">view_kanban</span><span>Lienzo</span></a>
+    <a th:href="@{/gastos-fijos}" class="flex flex-col items-center gap-xs py-xs text-outline no-underline" th:attr="aria-current=${activeTab == 'fixed' ? 'page' : null}"><span class="material-symbols-outlined">event_repeat</span><span>Fijos</span></a>
+    <a th:href="@{/lista-mensual}" class="flex flex-col items-center gap-xs py-xs text-outline no-underline" th:attr="aria-current=${activeTab == 'shopping' ? 'page' : null}"><span class="material-symbols-outlined">shopping_basket</span><span>Lista</span></a>
+    <a th:href="@{/prestamos}" class="flex flex-col items-center gap-xs py-xs text-outline no-underline" th:attr="aria-current=${activeTab == 'loans' ? 'page' : null}"><span class="material-symbols-outlined">payments</span><span>Préstamos</span></a>
+</nav>
+<script th:fragment="mobileMenu">
+    document.querySelectorAll('[data-kronos-menu-button]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const menu = document.querySelector('[data-kronos-menu]');
+            const open = menu.hidden;
+            menu.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+            button.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'menu';
+        });
+    });
+</script>
+<nav th:fragment="compactMenu(activeTab)" class="kronos-menu fixed top-16 inset-x-0 z-30 bg-surface-container-lowest border-b border-outline-variant p-md flex flex-col gap-xs"
+     aria-label="Menú compacto" hidden data-kronos-menu>
+    <a th:href="@{/dashboard}" class="px-md py-sm text-on-surface-variant no-underline"
+       th:classappend="${activeTab == 'dashboard' ? 'text-primary bg-surface-container-high' : ''}"
+       th:attr="aria-current=${activeTab == 'dashboard' ? 'page' : null}">Resumen</a>
+    <a th:href="@{/lienzo}" class="px-md py-sm text-on-surface-variant no-underline"
+       th:classappend="${activeTab == 'lienzo' ? 'text-primary bg-surface-container-high' : ''}"
+       th:attr="aria-current=${activeTab == 'lienzo' ? 'page' : null}">Lienzo mensual</a>
+    <a th:href="@{/gastos-fijos}" class="px-md py-sm text-on-surface-variant no-underline"
+       th:classappend="${activeTab == 'fixed' ? 'text-primary bg-surface-container-high' : ''}"
+       th:attr="aria-current=${activeTab == 'fixed' ? 'page' : null}">Gastos fijos</a>
+    <a th:href="@{/lista-mensual}" class="px-md py-sm text-on-surface-variant no-underline"
+       th:classappend="${activeTab == 'shopping' ? 'text-primary bg-surface-container-high' : ''}"
+       th:attr="aria-current=${activeTab == 'shopping' ? 'page' : null}">Lista mensual</a>
+    <a th:href="@{/compras-futuras}" class="px-md py-sm text-on-surface-variant no-underline"
+       th:classappend="${activeTab == 'future' ? 'text-primary bg-surface-container-high' : ''}"
+       th:attr="aria-current=${activeTab == 'future' ? 'page' : null}">Compras futuras</a>
+    <a th:href="@{/prestamos}" class="px-md py-sm text-on-surface-variant no-underline"
+       th:classappend="${activeTab == 'loans' ? 'text-primary bg-surface-container-high' : ''}"
+       th:attr="aria-current=${activeTab == 'loans' ? 'page' : null}">Préstamos</a>
+    <div class="px-md py-sm border-t border-outline-variant">
+        <p class="font-label text-label-sm text-on-surface" th:text="${currentUser.displayName}">Usuario</p>
+        <p class="font-mono text-mono-sm text-outline" th:text="${currentUser.email}">usuario@kronos.app</p>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="mt-sm text-error font-label text-label-sm">Cerrar sesión</button>
+        </form>
+    </div>
+</nav>
+<th:block th:fragment="feedback">
+    <div th:if="${successMessage != null}" data-kronos-feedback role="status" aria-live="polite"
+         class="fixed top-4 right-4 z-50 max-w-sm border border-secondary bg-surface-container-high rounded p-md shadow-lg flex items-start gap-sm">
+        <span class="material-symbols-outlined text-secondary" aria-hidden="true">check_circle</span>
+        <p class="font-body text-body-md text-on-surface flex-1" th:text="${successMessage}">Guardado correctamente.</p>
+        <button type="button" data-dismiss-feedback aria-label="Cerrar notificación" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+    </div>
+    <div th:if="${errorMessage != null}" data-kronos-feedback role="alert" aria-live="assertive"
+         class="fixed top-4 right-4 z-50 max-w-sm border border-error bg-surface-container-high rounded p-md shadow-lg flex items-start gap-sm">
+        <span class="material-symbols-outlined text-error" aria-hidden="true">error</span>
+        <p class="font-body text-body-md text-on-surface flex-1" th:text="${errorMessage}">No se pudo completar la operación.</p>
+        <button type="button" data-dismiss-feedback aria-label="Cerrar notificación" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+    </div>
+    <script>
+        document.querySelectorAll('[data-kronos-feedback]').forEach((notification) => {
+            const closeButton = notification.querySelector('[data-dismiss-feedback]');
+            if (closeButton) closeButton.addEventListener('click', () => notification.remove());
+            window.setTimeout(() => notification.remove(), 6000);
+        });
+    </script>
+</th:block>
+</body>
+</html>
