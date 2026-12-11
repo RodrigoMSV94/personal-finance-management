@@ -44,6 +44,6 @@ public class LoanService {
         }
         return loanPort.save(userId, new LoanEntry(loan.id(), loan.direction(), loan.personName().trim(),
                 loan.description().trim(), loan.amount(), loan.installments(), loan.loanDate(),
-                loan.notes() == null || loan.notes().isBlank() ? null : loan.notes().trim()));
+                loan.notes() == null || loan.notes().isBlank() ? null : loan.notes().trim(), loan.settled()));
     }
 }

@@ -18,4 +18,8 @@ public interface ShoppingListPort {
     boolean deleteItem(long userId, long itemId);
 
     int registerPurchasedItems(long userId, long listId, long categoryId, LocalDate date);
+
+    boolean includesPurchasedAsVariable(long userId, long listId);
+
+    boolean setIncludePurchasedAsVariable(long userId, long listId, long categoryId, boolean include, LocalDate date);
 }

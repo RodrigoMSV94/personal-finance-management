@@ -41,11 +41,12 @@ class LoanPersistenceAdapter implements LoanPort {
         entity.setInstallments(value.installments());
         entity.setLoanDate(value.loanDate());
         entity.setNotes(value.notes());
+        entity.setSettled(value.settled());
         return toEntry(loans.save(entity));
     }
 
     private LoanEntry toEntry(LoanJpaEntity entity) {
         return new LoanEntry(entity.getId(), entity.getDirection(), entity.getPersonName(), entity.getDescription(),
-                entity.getAmount(), entity.getInstallments(), entity.getLoanDate(), entity.getNotes());
+                entity.getAmount(), entity.getInstallments(), entity.getLoanDate(), entity.getNotes(), entity.isSettled());
     }
 }

@@ -18,26 +18,34 @@ public class AccountController {
     }
 
     @GetMapping("/login")
-    public String login() {
-        return "account/login";
+    public String login(Model model) {
+        model.addAttribute("registrationForm", new RegistrationForm());
+        model.addAttribute("showRegister", false);
+        return "account/access";
     }
 
     @GetMapping("/register")
     public String registerForm(Model model) {
         model.addAttribute("registrationForm", new RegistrationForm());
-        return "account/register";
+        model.addAttribute("showRegister", true);
+        return "account/access";
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute RegistrationForm registrationForm, BindingResult bindingResult) {
+    public String register(@Valid @ModelAttribute RegistrationForm registrationForm, BindingResult bindingResult,
+                           Model model) {
         if (bindingResult.hasErrors()) {
-            return "account/register";
+            registrationForm.setPassword(null);
+            model.addAttribute("showRegister", true);
+            return "account/access";
         }
         try {
             registrationService.register(registrationForm.getEmail(), registrationForm.getPassword(), registrationForm.getDisplayName());
         } catch (IllegalArgumentException exception) {
+            registrationForm.setPassword(null);
             bindingResult.rejectValue("email", "duplicate", exception.getMessage());
-            return "account/register";
+            model.addAttribute("showRegister", true);
+            return "account/access";
         }
         return "redirect:/login?registered";
     }

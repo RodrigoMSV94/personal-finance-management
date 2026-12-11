@@ -8,5 +8,7 @@ import java.util.Optional;
 public interface FixedExpenseTemplateJpaRepository extends JpaRepository<FixedExpenseTemplateJpaEntity, Long> {
     List<FixedExpenseTemplateJpaEntity> findByUserIdAndActiveTrueOrderByDescription(long userId);
 
+    List<FixedExpenseTemplateJpaEntity> findByUserIdOrderByDescription(long userId);
+
     Optional<FixedExpenseTemplateJpaEntity> findByIdAndUserId(long id, long userId);
 }

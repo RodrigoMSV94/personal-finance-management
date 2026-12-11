@@ -44,4 +44,17 @@ public class ShoppingListService {
         long listId = shoppingListPort.getOrCreate(userId, month);
         return shoppingListPort.registerPurchasedItems(userId, listId, categoryId, month.atEndOfMonth());
     }
+
+    @Transactional(readOnly = true)
+    public boolean includesPurchasedAsVariable(long userId, YearMonth month) {
+        long listId = shoppingListPort.getOrCreate(userId, month);
+        return shoppingListPort.includesPurchasedAsVariable(userId, listId);
+    }
+
+    @Transactional
+    public boolean setIncludePurchasedAsVariable(long userId, YearMonth month, long categoryId, boolean include) {
+        long listId = shoppingListPort.getOrCreate(userId, month);
+        return shoppingListPort.setIncludePurchasedAsVariable(userId, listId, categoryId, include,
+                month.atEndOfMonth());
+    }
 }

@@ -2,6 +2,7 @@ package com.personalfinancemanagement.infrastructure.persistence;
 
 import com.personalfinancemanagement.domain.movement.MovementType;
 import com.personalfinancemanagement.domain.movement.ExpenseType;
+import com.personalfinancemanagement.domain.movement.PaymentMethod;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +33,15 @@ public interface FinancialMovementJpaRepository extends JpaRepository<FinancialM
         """)
     BigDecimal sumOwned(@Param("userId") long userId, @Param("type") MovementType type,
                         @Param("from") LocalDate from, @Param("until") LocalDate until);
+
+    @Query("""
+        select coalesce(sum(m.amount), 0) from FinancialMovementJpaEntity m
+        where m.user.id = :userId and m.movementType = :type and m.paymentMethod = :paymentMethod
+          and m.movementDate >= :from and m.movementDate < :until
+        """)
+    BigDecimal sumOwnedByPaymentMethod(@Param("userId") long userId, @Param("type") MovementType type,
+                                       @Param("paymentMethod") PaymentMethod paymentMethod,
+                                       @Param("from") LocalDate from, @Param("until") LocalDate until);
 
     @Query("""
         select coalesce(sum(m.amount), 0) from FinancialMovementJpaEntity m

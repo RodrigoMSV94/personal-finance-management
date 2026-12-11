@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Controller
-@RequestMapping("/shopping-list")
+@RequestMapping({"/shopping-list", "/lista-mensual"})
 public class ShoppingListController {
     private final ShoppingListService shoppingListService;
     private final CategoryPort categoryPort;
@@ -46,7 +46,11 @@ public class ShoppingListController {
         model.addAttribute("itemForm", new ShoppingListItemForm());
         model.addAttribute("expenseCategories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
         model.addAttribute("stores", storeService.activeFor(user.id()));
-        return "shopping/list";
+        model.addAttribute("includePurchasedAsVariable", shoppingListService.includesPurchasedAsVariable(user.id(), month));
+        model.addAttribute("purchasedTotal", shoppingListService.items(user.id(), month).stream()
+                .filter(ShoppingListItem::purchased).map(ShoppingListItem::total)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        return "shopping/monthly-shopping-list";
     }
 
     @PostMapping("/items")
@@ -60,7 +64,11 @@ public class ShoppingListController {
             model.addAttribute("items", shoppingListService.items(user.id(), month));
             model.addAttribute("expenseCategories", categoryPort.activeFor(user.id(), MovementType.EXPENSE));
             model.addAttribute("stores", storeService.activeFor(user.id()));
-            return "shopping/list";
+            model.addAttribute("includePurchasedAsVariable", shoppingListService.includesPurchasedAsVariable(user.id(), month));
+            model.addAttribute("purchasedTotal", shoppingListService.items(user.id(), month).stream()
+                    .filter(ShoppingListItem::purchased).map(ShoppingListItem::total)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+            return "shopping/monthly-shopping-list";
         }
         shoppingListService.save(user.id(), month, form.toItem());
         return "redirect:/shopping-list?period=" + month;
@@ -129,6 +137,24 @@ public class ShoppingListController {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
         return "redirect:/shopping-list?period=" + month;
+    }
+
+    @PostMapping("/include-purchased")
+    public String includePurchased(@AuthenticationPrincipal AuthenticatedUser user,
+                                   @RequestParam String period,
+                                   @RequestParam long categoryId,
+                                   @RequestParam(defaultValue = "false") boolean include,
+                                   RedirectAttributes redirectAttributes) {
+        YearMonth month = parseMonth(period, redirectAttributes);
+        try {
+            shoppingListService.setIncludePurchasedAsVariable(user.id(), month, categoryId, include);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    include ? "El total comprado se suma al gasto variable del mes." :
+                            "La suma automática se desactivó; los artículos registrados por separado se mantienen.");
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return "redirect:/lista-mensual?period=" + month;
     }
 
     private YearMonth parseMonth(String period, Model model) {

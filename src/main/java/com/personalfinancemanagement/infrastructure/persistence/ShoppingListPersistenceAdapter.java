@@ -75,7 +75,9 @@ class ShoppingListPersistenceAdapter implements ShoppingListPort {
         entity.setStoreName(blankToNull(item.storeName()));
         entity.setNotes(blankToNull(item.notes()));
         entity.setPurchased(item.purchased());
-        return toDomain(items.save(entity));
+        ShoppingListItem saved = toDomain(items.save(entity));
+        syncAggregateMovement(userId, list);
+        return saved;
     }
 
     @Override
@@ -94,6 +96,7 @@ class ShoppingListPersistenceAdapter implements ShoppingListPort {
                         throw new IllegalArgumentException("No puedes eliminar un artículo ya registrado como gasto.");
                     }
                     items.delete(item);
+                    syncAggregateMovement(userId, item.getShoppingList());
                     return true;
                 }).orElse(false);
     }
@@ -132,7 +135,94 @@ class ShoppingListPersistenceAdapter implements ShoppingListPort {
             items.save(item);
             registered++;
         }
+        lists.findById(listId).ifPresent(list -> syncAggregateMovement(userId, list));
         return registered;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean includesPurchasedAsVariable(long userId, long listId) {
+        return ownedList(userId, listId).isIncludePurchasedAsVariable();
+    }
+
+    @Override
+    @Transactional
+    public boolean setIncludePurchasedAsVariable(long userId, long listId, long categoryId,
+                                                  boolean include, LocalDate date) {
+        ShoppingListJpaEntity list = ownedList(userId, listId);
+        if (include) {
+            categories.findByIdAndUserIdAndMovementTypeAndActiveTrue(categoryId, userId, MovementType.EXPENSE)
+                    .orElseThrow(() -> new IllegalArgumentException("Selecciona una categoría de gasto válida."));
+        }
+        list.setIncludePurchasedAsVariable(include);
+        syncAggregateMovement(userId, list, categoryId, date);
+        return include;
+    }
+
+    private ShoppingListJpaEntity ownedList(long userId, long listId) {
+        return lists.findById(listId).filter(row -> row.getUser().getId() == userId)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró la lista mensual."));
+    }
+
+    private void syncAggregateMovement(long userId, ShoppingListJpaEntity list) {
+        syncAggregateMovement(userId, list, null, LocalDate.of(list.getYear(), list.getMonth(), 1)
+                .plusMonths(1).minusDays(1));
+    }
+
+    private void syncAggregateMovement(long userId, ShoppingListJpaEntity list, Long requestedCategoryId, LocalDate date) {
+        if (!list.isIncludePurchasedAsVariable()) {
+            if (list.getAggregateMovement() != null) {
+                FinancialMovementJpaEntity aggregate = list.getAggregateMovement();
+                list.setAggregateMovement(null);
+                lists.saveAndFlush(list);
+                movements.delete(aggregate);
+            }
+            return;
+        }
+        List<ShoppingListItemJpaEntity> purchasedItems =
+                items.findByShoppingListIdAndShoppingListUserIdAndPurchasedTrueAndMovementIsNull(list.getId(), userId);
+        BigDecimal total = purchasedItems.stream().map(this::toDomain)
+                .map(ShoppingListItem::total).reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+        if (total.signum() <= 0) {
+            if (list.getAggregateMovement() != null) {
+                FinancialMovementJpaEntity aggregate = list.getAggregateMovement();
+                list.setAggregateMovement(null);
+                lists.saveAndFlush(list);
+                movements.delete(aggregate);
+            }
+            return;
+        }
+        CategoryJpaEntity category;
+        if (requestedCategoryId != null) {
+            category = categories.findByIdAndUserIdAndMovementTypeAndActiveTrue(
+                            requestedCategoryId, userId, MovementType.EXPENSE)
+                    .orElseThrow(() -> new IllegalArgumentException("Selecciona una categoría de gasto válida."));
+        } else if (list.getAggregateMovement() != null) {
+            category = list.getAggregateMovement().getCategory();
+        } else {
+            List<CategoryJpaEntity> options = categories.findByUserIdAndMovementTypeAndActiveTrueOrderByName(
+                    userId, MovementType.EXPENSE);
+            category = options.stream().filter(option -> option.getName().equalsIgnoreCase("Supermercado")
+                            || option.getName().equalsIgnoreCase("Compras"))
+                    .findFirst().orElseGet(() -> options.stream().findFirst()
+                            .orElseThrow(() -> new IllegalArgumentException("Crea una categoría de gasto antes de activar la suma automática.")));
+        }
+        FinancialMovementJpaEntity movement = list.getAggregateMovement();
+        if (movement == null) {
+            movement = new FinancialMovementJpaEntity();
+            movement.setUser(users.getReferenceById(userId));
+        }
+        movement.setCategory(category);
+        movement.setDescription("Compras mensuales");
+        movement.setAmount(total);
+        movement.setMovementType(MovementType.EXPENSE);
+        movement.setMovementDate(date);
+        movement.setExpenseType(ExpenseType.VARIABLE);
+        movement.setAntExpense(false);
+        movement.setNotes("Total automático de productos comprados en la lista mensual.");
+        list.setAggregateMovement(movements.save(movement));
+        lists.save(list);
     }
 
     private ShoppingListItem toDomain(ShoppingListItemJpaEntity entity) {

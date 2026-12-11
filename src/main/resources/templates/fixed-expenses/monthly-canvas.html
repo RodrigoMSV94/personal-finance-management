@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/kronos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lienzo Mensual — KRONOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Sidebar Desktop (Portátil) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant justify-between p-lg">
+      <div class="flex flex-col gap-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-sm pb-md border-b border-outline-variant">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">query_stats</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface tracking-tight">KRONOS</span>
+            <span class="font-mono text-mono-sm text-outline">FINANZAS v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <a th:href="@{/dashboard}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a th:href="@{/lienzo}" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-surface-container-high text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">view_column</span>
+            <span>Lienzo Mensual</span>
+          </a>
+          <a th:href="@{/gastos-fijos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">receipt_long</span>
+            <span>Gastos Fijos</span>
+          </a>
+          <a th:href="@{/lista-mensual}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+            <span>Lista Mensual</span>
+          </a>
+          <a th:href="@{/compras-futuras}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">bookmark_add</span>
+            <span>Compras Futuras</span>
+          </a>
+          <a th:href="@{/prestamos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+            <span>Préstamos</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- User Profile Footer -->
+      <div class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center font-headline text-label-lg text-secondary shrink-0">
+            <span th:text="${#strings.substring(currentUser.displayName, 0, 1)}">U</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-on-surface truncate" th:text="${currentUser.displayName}">Usuario</span>
+            <span class="font-mono text-mono-sm text-outline truncate" th:text="${currentUser.email}">usuario@kronos.app</span>
+          </div>
+        </div>
+        <form th:action="@{/logout}" method="post"><button type="submit" aria-label="Cerrar sesión" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md">logout</span>
+        </button></form>
+      </div>
+    </aside>
+
+    <!-- Mobile & Tablet Top Bar -->
+    <header class="lg:hidden sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-md py-sm flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">query_stats</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface">KRONOS</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="font-mono text-mono-sm text-secondary bg-surface-container px-sm py-xs rounded border border-outline-variant tabular-nums" th:text="${#numbers.formatDecimal(balance, 1, 2) + ' €'}">0,00 €</span>
+        <button type="button" aria-label="Abrir menú" aria-expanded="false" data-kronos-menu-button class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-title-md">menu</span>
+        </button>
+      </div>
+    </header>
+    <nav th:replace="~{fragments/layout :: compactMenu('lienzo')}"></nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-md md:p-lg lg:p-xl pb-2xl lg:pb-xl flex flex-col gap-xl max-w-7xl mx-auto w-full">
+
+      <!-- Page Header + Month Selector -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-lg border-b border-outline-variant pb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase">Espacio de trabajo · Mes activo</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Lienzo mensual
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+            Organiza gastos fijos, variables e ingresos del mes para calcular el efectivo necesario y tu saldo restante.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-end gap-sm">
+          <!-- COMPONENT: select-native (Mes) -->
+          <form th:action="@{/lienzo}" method="get" class="flex flex-wrap items-end gap-sm">
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-xs w-32">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mes</span>
+            <select id="lienzo-month" name="selectedMonth" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              <option th:each="option : ${monthOptions}" th:value="${option.value}" th:text="${option.label}" th:selected="${option.value == selectedPeriod.monthValue}">Mes</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: select-native (Año) -->
+          <label data-component-id="select-native-year" data-component-type="select" data-component-variant="native" class="flex flex-col gap-xs w-32">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Año</span>
+            <select id="lienzo-year" name="year" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              <option th:each="option : ${yearOptions}" th:value="${option}" th:text="${option}" th:selected="${option == selectedPeriod.year}">2026</option>
+            </select>
+          </label>
+          <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg">Ver mes</button>
+          </form>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="btn-open-variable" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Agregar variable</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Financial Summary Strip (3 Main Cards: TOTAL INGRESOS, TOTAL GASTOS, SALDO RESTANTE) -->
+      <section aria-label="Cálculo financiero del mes" class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Total ingresos</span>
+            <span class="material-symbols-outlined text-secondary text-title-md">trending_up</span>
+          </div>
+          <p id="sum-income" class="font-mono text-mono-lg text-secondary tabular-nums" th:text="${#numbers.formatDecimal(incomeTotal, 1, 2) + ' €'}">0,00 €</p>
+          <span class="font-mono text-mono-sm text-outline">Nómina + ingresos extra</span>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Total gastos</span>
+            <span class="material-symbols-outlined text-primary text-title-md">payments</span>
+          </div>
+          <p id="sum-expenses" class="font-mono text-mono-lg text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(totalExpenses, 1, 2) + ' €'}">0,00 €</p>
+          <div class="pt-xs border-t border-outline-variant flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-tertiary">Efectivo</span>
+              <span id="sum-cash" class="font-mono text-mono-md text-tertiary tabular-nums shrink-0" th:text="${#numbers.formatDecimal(cashTotal, 1, 2) + ' €'}">0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-on-surface-variant">Tarjetas</span>
+              <span id="sum-card" class="font-mono text-mono-md text-on-surface tabular-nums shrink-0" th:text="${#numbers.formatDecimal(cardTotal, 1, 2) + ' €'}">0,00 €</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-high border border-secondary rounded p-lg flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-sm text-secondary uppercase">Saldo restante</span>
+            <span class="material-symbols-outlined text-secondary text-title-md">savings</span>
+          </div>
+          <p id="sum-balance" class="font-mono text-mono-lg text-secondary tabular-nums" th:text="${#numbers.formatDecimal(balance, 1, 2) + ' €'}">0,00 €</p>
+          <span id="sum-balance-pct" class="font-mono text-mono-sm text-secondary tabular-nums" th:text="${#numbers.formatDecimal(availablePercent, 1, 1) + ' % disponible del mes'}">0 % disponible</span>
+        </article>
+      </section>
+
+      <section class="flex flex-wrap gap-sm">
+        <form th:action="@{/fixed-expenses/drafts/generate/FIXED}" method="post">
+          <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+          <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant font-label text-label-lg">Reutilizar gastos fijos</button>
+        </form>
+        <form th:action="@{/fixed-expenses/drafts/generate/VARIABLE}" method="post">
+          <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+          <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant font-label text-label-lg">Reutilizar variables</button>
+        </form>
+        <form th:action="@{/fixed-expenses/drafts/generate/income}" method="post">
+          <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+          <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant font-label text-label-lg">Reutilizar ingresos</button>
+        </form>
+        <form th:action="@{/fixed-expenses/drafts/register-all}" method="post">
+          <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+          <button type="submit" class="px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">Confirmar todos</button>
+        </form>
+      </section>
+
+      <!-- Inline Form to Add Variable Expense (Hidden by default) -->
+      <section id="variable-form-panel" hidden class="bg-surface-container-high border border-primary rounded p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 class="font-title text-title-md text-on-surface">Nuevo gasto variable del mes</h2>
+          <button id="btn-close-variable" type="button" aria-label="Cerrar formulario" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-primary">
+            <span class="material-symbols-outlined text-title-md">close</span>
+          </button>
+        </div>
+        <form id="form-add-variable" th:action="@{/lienzo/variables}" th:object="${draftForm}" method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-md items-end">
+          <input type="hidden" name="period" th:value="${selectedPeriod}">
+          <input type="hidden" name="movementType" value="EXPENSE">
+          <input type="hidden" name="expenseType" value="VARIABLE">
+          <label class="flex flex-col gap-xs sm:col-span-2">
+            <span class="font-label text-label-sm text-on-surface-variant">Concepto</span>
+            <input id="var-name" th:field="*{description}" type="text" required placeholder="Ej. Cena en restaurante" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Monto (€)</span>
+            <input id="var-amount" th:field="*{amount}" type="number" step="0.01" min="0.01" required placeholder="25.00" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Método de pago</span>
+            <select id="var-method" th:field="*{paymentMethod}" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              <option value="CASH">Efectivo</option>
+              <option value="DEBIT_CARD">Tarjeta débito</option>
+              <option value="CREDIT_CARD">Tarjeta crédito</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs sm:col-span-2"><span class="font-label text-label-sm text-on-surface-variant">Categoría</span>
+            <select th:field="*{categoryId}" required class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface">
+              <option th:each="category : ${expenseCategories}" th:value="${category.id}" th:text="${category.name}">Categoría</option>
+            </select>
+          </label>
+          <div class="sm:col-span-4 flex justify-end">
+            <button type="submit" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+              <span>Guardar en variables</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Three-Column Canvas: Fijos (Left) | Variables (Center) | Ingresos (Right) -->
+      <section aria-label="Columnas del lienzo mensual" class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+
+        <!-- Column 1: Gastos Fijos Mensuales (Izquierda) -->
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-md border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+              <h2 class="font-title text-title-md text-on-surface">Gastos fijos</h2>
+            </div>
+            <span id="subtotal-fixed" class="font-mono text-mono-md text-primary tabular-nums" th:text="${#numbers.formatDecimal(fixedTotal, 1, 2) + ' €'}">0,00 €</span>
+          </header>
+
+          <ul id="list-fixed" class="flex flex-col gap-sm" th:remove="all">
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Alquiler del piso</span>
+                <span class="font-mono text-mono-sm text-outline">Ingreso</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">780,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Préstamo vehículo</span>
+                <span class="font-mono text-mono-sm text-outline">Domiciliado</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">150,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Academia de inglés</span>
+                <span class="font-mono text-mono-sm text-tertiary">Ingreso</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">85,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Jazztel Fibra + Móvil</span>
+                <span class="font-mono text-mono-sm text-outline">Domiciliado</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">60,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Seguro hogar</span>
+                <span class="font-mono text-mono-sm text-outline">Domiciliado</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">45,00 €</span>
+            </li>
+          </ul>
+          <ul id="list-fixed" class="flex flex-col gap-sm">
+            <li th:each="draft : ${drafts}" th:if="${draft.movementType.name() == 'EXPENSE' and draft.expenseType != null and draft.expenseType.name() == 'FIXED'}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate" th:text="${draft.description}">Gasto fijo</span>
+                <span class="font-mono text-mono-sm text-outline">Ingreso</span>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="font-mono text-mono-md text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(draft.amount, 1, 2) + ' €'}">0,00 €</span>
+                <form th:action="@{/fixed-expenses/drafts/{id}/remove(id=${draft.id})}" method="post">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+                  <button type="submit" class="font-label text-label-sm text-error">Quitar</button>
+                </form>
+              </div>
+            </li>
+            <li th:if="${#lists.isEmpty(drafts.?[movementType.name() == 'EXPENSE' and expenseType != null and expenseType.name() == 'FIXED'])}" class="font-body text-body-md text-on-surface-variant">Aún no has aplicado gastos fijos a este mes.</li>
+          </ul>
+
+          <footer class="pt-sm border-t border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Importa solo los gastos que necesites</span>
+            <a th:href="@{/gastos-fijos(period=${selectedPeriod})}" class="font-label text-label-sm text-primary hover:underline">Elegir o editar</a>
+          </footer>
+        </article>
+
+        <!-- Column 2: Gastos Variables (Centro) -->
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-md border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+              <h2 class="font-title text-title-md text-on-surface">Gastos variables</h2>
+            </div>
+            <span id="subtotal-variable" class="font-mono text-mono-md text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(variableTotal, 1, 2) + ' €'}">0,00 €</span>
+          </header>
+
+          <ul id="list-variable" class="flex flex-col gap-sm" th:remove="all">
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Lista mensual · Mercadona</span>
+                <span class="font-mono text-mono-sm text-outline">Tarjeta</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">309,50 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Compra semanal fruta</span>
+                <span class="font-mono text-mono-sm text-tertiary">Ingreso</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">39,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Gasolina Repsol</span>
+                <span class="font-mono text-mono-sm text-outline">Tarjeta</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">58,10 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Cena con amigos</span>
+                <span class="font-mono text-mono-sm text-tertiary">Efectivo</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">42,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Farmacia</span>
+                <span class="font-mono text-mono-sm text-tertiary">Efectivo</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">18,50 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Café y transporte</span>
+                <span class="font-mono text-mono-sm text-outline">Tarjeta</span>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">55,20 €</span>
+            </li>
+          </ul>
+          <ul id="list-variable" class="flex flex-col gap-sm">
+            <li th:each="draft : ${drafts}" th:if="${draft.movementType.name() == 'EXPENSE' and draft.expenseType != null and draft.expenseType.name() != 'FIXED'}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate" th:text="${draft.description}">Gasto variable</span>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="font-mono text-mono-md text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(draft.amount, 1, 2) + ' €'}">0,00 €</span>
+                <form th:action="@{/fixed-expenses/drafts/{id}/remove(id=${draft.id})}" method="post">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+                  <button type="submit" class="font-label text-label-sm text-error">Quitar</button>
+                </form>
+              </div>
+            </li>
+            <li th:if="${#lists.isEmpty(drafts.?[movementType.name() == 'EXPENSE' and expenseType != null and expenseType.name() != 'FIXED'])}" class="font-body text-body-md text-on-surface-variant">Sin gastos variables para este mes.</li>
+          </ul>
+
+          <footer class="pt-sm border-t border-outline-variant flex items-center justify-between">
+            <span id="count-variable" class="font-label text-label-sm text-on-surface-variant">Movimientos variables</span>
+            <button id="btn-inline-variable" type="button" class="font-label text-label-sm text-primary hover:underline inline-flex items-center gap-xs">
+              <span class="material-symbols-outlined text-body-lg">add</span>
+              <span>Añadir gasto</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Column 3: Ingresos (Derecha) -->
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm pb-md border-b border-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-secondary"></span>
+              <h2 class="font-title text-title-md text-on-surface">Ingresos</h2>
+            </div>
+            <span id="subtotal-income" class="font-mono text-mono-md text-secondary tabular-nums" th:text="${#numbers.formatDecimal(incomeTotal, 1, 2) + ' €'}">0,00 €</span>
+          </header>
+
+          <ul id="list-income" class="flex flex-col gap-sm" th:remove="all">
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Nómina principal</span>
+                <span class="font-mono text-mono-sm text-outline">Transferencia</span>
+              </div>
+              <span class="font-mono text-mono-md text-secondary tabular-nums shrink-0">+2.550,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Clase particular diseño</span>
+                <span class="font-mono text-mono-sm text-tertiary">Efectivo</span>
+              </div>
+              <span class="font-mono text-mono-md text-secondary tabular-nums shrink-0">+150,00 €</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate">Venta teclado mecánico</span>
+                <span class="font-mono text-mono-sm text-tertiary">Efectivo</span>
+              </div>
+              <span class="font-mono text-mono-md text-secondary tabular-nums shrink-0">+150,00 €</span>
+            </li>
+          </ul>
+          <ul id="list-income" class="flex flex-col gap-sm">
+            <li th:each="draft : ${drafts}" th:if="${draft.movementType.name() == 'INCOME'}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-on-surface truncate" th:text="${draft.description}">Ingreso</span>
+                <span class="font-mono text-mono-sm text-outline" th:text="${draft.paymentMethod}">Método</span>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="font-mono text-mono-md text-secondary tabular-nums" th:text="${'+ ' + #numbers.formatDecimal(draft.amount, 1, 2) + ' €'}">+ 0,00 €</span>
+                <form th:action="@{/fixed-expenses/drafts/{id}/remove(id=${draft.id})}" method="post">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="kronos">
+                  <button type="submit" class="font-label text-label-sm text-error">Quitar</button>
+                </form>
+              </div>
+            </li>
+          </ul>
+          <form th:action="@{/lienzo/incomes}" th:object="${draftForm}" method="post" class="flex flex-col gap-sm border-t border-outline-variant pt-md">
+            <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="movementType" value="INCOME">
+            <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Añadir ingreso</span>
+              <input th:field="*{description}" type="text" required placeholder="Concepto" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface">
+            </label>
+            <input th:field="*{amount}" type="number" step="0.01" min="0.01" required placeholder="Importe" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface">
+            <select th:field="*{categoryId}" required class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface">
+              <option th:each="category : ${incomeCategories}" th:value="${category.id}" th:text="${category.name}">Categoría</option>
+            </select>
+            <button type="submit" class="px-md py-sm rounded bg-secondary-container text-on-secondary-container font-label text-label-lg">Guardar ingreso</button>
+          </form>
+
+          <footer class="pt-sm border-t border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Fuentes de ingreso del mes</span>
+            <span class="font-mono text-mono-sm text-secondary tabular-nums">Total actualizado</span>
+          </footer>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Mobile & Tablet Bottom Navigation Dock -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-sm py-xs grid grid-cols-5 gap-xs">
+      <a th:href="@{/dashboard}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">dashboard</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a th:href="@{/lienzo}" aria-current="page" class="flex flex-col items-center justify-center py-xs rounded text-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">view_column</span>
+        <span class="font-label text-label-sm">Lienzo</span>
+      </a>
+      <a th:href="@{/gastos-fijos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">receipt_long</span>
+        <span class="font-label text-label-sm">Fijos</span>
+      </a>
+      <a th:href="@{/lista-mensual}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+        <span class="font-label text-label-sm">Lista</span>
+      </a>
+      <a th:href="@{/prestamos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+        <span class="font-label text-label-sm">Préstamos</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script th:remove="all">
+    (function () {
+      let totalIncome = 2850.00;
+      let totalFixed = 1120.00;
+      let totalVariable = 522.30;
+      let totalCashExpenses = 184.50;
+      let variableCount = 6;
+
+      const panel = document.getElementById('variable-form-panel');
+      const openBtn = document.getElementById('btn-open-variable');
+      const inlineBtn = document.getElementById('btn-inline-variable');
+      const closeBtn = document.getElementById('btn-close-variable');
+      const form = document.getElementById('form-add-variable');
+
+      function formatEUR(num) {
+        return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      }
+
+      function updateTotals() {
+        const totalExpenses = totalFixed + totalVariable;
+        const totalCardExpenses = Math.max(0, totalExpenses - totalCashExpenses);
+        const balance = totalIncome - totalExpenses;
+        const pct = totalIncome > 0 ? ((balance / totalIncome) * 100).toFixed(1).replace('.', ',') : '0,0';
+        document.getElementById('subtotal-variable').textContent = formatEUR(totalVariable);
+        document.getElementById('sum-expenses').textContent = formatEUR(totalExpenses);
+        document.getElementById('sum-cash').textContent = formatEUR(totalCashExpenses);
+        document.getElementById('sum-card').textContent = formatEUR(totalCardExpenses);
+        document.getElementById('sum-balance').textContent = formatEUR(balance);
+        document.getElementById('sum-balance-pct').textContent = pct + ' % disponible del mes';
+        document.getElementById('count-variable').textContent = variableCount + ' movimientos';
+      }
+
+      function showPanel() {
+        panel.hidden = false;
+        document.getElementById('var-name').focus();
+      }
+
+      function hidePanel() {
+        panel.hidden = true;
+      }
+
+      if (openBtn) openBtn.addEventListener('click', showPanel);
+      if (inlineBtn) inlineBtn.addEventListener('click', showPanel);
+      if (closeBtn) closeBtn.addEventListener('click', hidePanel);
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = document.getElementById('var-name').value.trim();
+          const amount = parseFloat(document.getElementById('var-amount').value);
+          const method = document.getElementById('var-method').value;
+          if (!name || isNaN(amount) || amount <= 0) return;
+
+          const li = document.createElement('li');
+          li.className = 'bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm';
+          const methodColor = method === 'Efectivo' ? 'text-tertiary' : 'text-outline';
+          li.innerHTML =
+            '<div class="flex flex-col min-w-0">' +
+              '<span class="font-body text-body-md text-on-surface truncate"></span>' +
+              '<span class="font-mono text-mono-sm ' + methodColor + '"></span>' +
+            '</div>' +
+            '<span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0"></span>';
+          li.querySelectorAll('span')[0].textContent = name;
+          li.querySelectorAll('span')[1].textContent = method;
+          li.querySelectorAll('span')[2].textContent = formatEUR(amount);
+
+          document.getElementById('list-variable').prepend(li);
+          totalVariable += amount;
+          if (method === 'Efectivo') totalCashExpenses += amount;
+          variableCount += 1;
+          updateTotals();
+          form.reset();
+          hidePanel();
+        });
+      }
+    })();
+  </script>
+
+  <script>
+    const variablePanel = document.getElementById('variable-form-panel');
+    document.getElementById('btn-open-variable').addEventListener('click', () => { variablePanel.hidden = false; });
+    document.getElementById('btn-inline-variable').addEventListener('click', () => { variablePanel.hidden = false; });
+    document.getElementById('btn-close-variable').addEventListener('click', () => { variablePanel.hidden = true; });
+  </script>
+
+<th:block th:replace="~{fragments/layout :: mobileMenu}"></th:block>
+<th:block th:replace="~{fragments/layout :: feedback}"></th:block>
+</body></html>

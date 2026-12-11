@@ -44,4 +44,7 @@ public class LoanJpaEntity {
 
     @Column(length = 1000)
     private String notes;
+
+    @Column(nullable = false)
+    private boolean settled;
 }

@@ -2,7 +2,7 @@
 
 Aplicación web para registrar ingresos y gastos personales con privacidad por cuenta, resumen mensual y visualización de datos. El proyecto utiliza Java 21, Spring Boot 3.3.5, Maven, Spring MVC, Thymeleaf, PostgreSQL y Liquibase.
 
-> **Estado del producto:** la aplicación permite registrar ingresos y gastos, consultar paneles mensuales y anuales, preparar ingresos y gastos fijos desde datos personales reutilizables, planificar compras por mes e importar filas desde una hoja de cálculo. También permite registrar préstamos personales con su monto, número de cuotas y datos de la persona.
+> **Estado del producto:** KRONOS Finance incluye autenticación multiusuario, panel mensual/anual, lienzo mensual para ingresos y gastos, catálogo de datos fijos reutilizables, lista mensual con tiendas, compras futuras y préstamos. Los importes de los meses preparados se conservan como snapshots cuando se modifican los datos fijos.
 
 ## Arquitectura
 
@@ -21,13 +21,19 @@ El acceso se protege con Spring Security, contraseñas BCrypt, sesiones y CSRF h
 
 - JDK 21.
 - Maven 3.9+ (también se incluye Maven Wrapper).
-- Docker Desktop si se desea iniciar PostgreSQL localmente mediante Compose.
+- Docker Desktop si se desea iniciar PostgreSQL localmente mediante Compose. Para desarrollo también se puede usar H2 sin Docker.
 
 ## Desarrollo local
 
-Consulta [`DESARROLLO-LOCAL.md`](DESARROLLO-LOCAL.md) para instrucciones detalladas de inicio y cierre en Windows/PowerShell.
+Consulta [`DESARROLLO-LOCAL.md`](DESARROLLO-LOCAL.md) para instrucciones detalladas de inicio y cierre en Windows/PowerShell. Por defecto se usa PostgreSQL con Liquibase; para iniciar rápidamente con H2 persistente en `./data/`, ejecuta:
 
-1. Copia `.env.example` a `.env` y cambia la contraseña local. Compose publica PostgreSQL en el puerto `5434` para evitar conflictos con servicios ya presentes en `5432` y `5433`.
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+El perfil `h2` es solo para desarrollo: usa Hibernate para actualizar el esquema y no ejecuta las migraciones Liquibase de PostgreSQL.
+
+1. Copia `.env.example` a `.env` y define una contraseña local única en `POSTGRES_PASSWORD` y `SPRING_DATASOURCE_PASSWORD`. Compose publica PostgreSQL solo en `127.0.0.1:5434` para evitar conflictos con servicios ya presentes y no exponer la base a otros equipos de la red.
 2. Inicia PostgreSQL:
 
    ```powershell
@@ -44,7 +50,7 @@ Consulta [`DESARROLLO-LOCAL.md`](DESARROLLO-LOCAL.md) para instrucciones detalla
    También se puede utilizar `mvn spring-boot:run`.
 5. Abre `http://localhost:8080/register` para crear una cuenta. La aplicación crea categorías personales iniciales para esa cuenta.
 
-Liquibase aplica las migraciones al iniciar. Hibernate está configurado en modo `validate`; no crea ni modifica automáticamente el esquema.
+Con la configuración predeterminada, Liquibase aplica las migraciones PostgreSQL al iniciar y Hibernate valida el esquema. El perfil `h2` usa un archivo local persistente y `ddl-auto=update`; sus datos son independientes de PostgreSQL.
 
 ## Movimientos y planificación mensual
 
@@ -81,12 +87,14 @@ Cuando la estrategia de conexión de Neon requiera una conexión directa para Li
 
 ## GitHub y Render
 
+Consulta [`DESPLIEGUE-RENDER.md`](DESPLIEGUE-RENDER.md) para el procedimiento paso a paso, las variables JDBC de Neon y las recomendaciones de seguridad.
+
 1. Publica el proyecto en un repositorio GitHub privado o público según tus necesidades de privacidad.
 2. En Render, crea un **Web Service** desde el repositorio y selecciona Docker como runtime.
-3. Añade `SPRING_PROFILES_ACTIVE=prod` y las variables de conexión Neon indicadas arriba.
+3. Añade explícitamente `SPRING_PROFILES_ACTIVE=prod` y las variables de conexión Neon indicadas arriba. La imagen Docker también activa `prod` por defecto como protección adicional; no configures `dev` ni `h2` en Render.
 4. Render define `PORT`; la aplicación escucha en `0.0.0.0` y utiliza `8080` si no existe `PORT`.
 5. Configura `/actuator/health` como health check. El endpoint público no revela detalles internos.
-6. La imagen no depende del sistema de archivos local para almacenar datos de negocio. Las sesiones seguras se activan en el perfil `prod`.
+6. La imagen no depende del sistema de archivos local para almacenar datos de negocio. El perfil `prod` habilita cookies de sesión `Secure`, `HttpOnly` y `SameSite=Lax`; confirma en los logs de inicio que Spring activa `prod`.
 
 El Dockerfile realiza una compilación Maven en una etapa separada y empaqueta el JAR en una imagen JRE Java 21. La compilación de la imagen omite pruebas; la validación debe ejecutarse antes con `mvn clean verify`. No se ha verificado un despliegue real en Render ni una conexión a Neon.
 
@@ -94,6 +102,6 @@ El Dockerfile realiza una compilación Maven en una etapa separada y empaqueta e
 
 La interfaz está en español y utiliza `es-ES`, fechas de calendario y zona `Europe/Madrid`. Los importes se expresan en euros. Las fechas de movimiento son `LocalDate`; las marcas de auditoría se almacenan con zona horaria en PostgreSQL.
 
-## Alcance pendiente
+## Base de datos
 
-Antes de considerar el sistema un gestor financiero completo faltan, como mínimo, los casos de uso, pantallas y pruebas para compras detalladas con desglose de ticket, préstamos y pagos parciales, presupuestos, recurrencias automáticas idempotentes, analítica histórica y CRUD de categorías/establecimientos. El esquema por sí solo no implementa estos comportamientos.
+PostgreSQL es la base de datos de desarrollo y producción recomendada. La conexión se configura con `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`; Liquibase puede usar una conexión directa independiente mediante `SPRING_LIQUIBASE_URL`, `SPRING_LIQUIBASE_USER` y `SPRING_LIQUIBASE_PASSWORD`. El perfil opcional `h2` permite ejecutar localmente sin Docker, usando `./data/kronos-finance` como archivo de base de datos.

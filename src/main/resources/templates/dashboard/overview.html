@@ -1,0 +1,485 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/kronos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Finanzas — KRONOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Sidebar Desktop (Portátil) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant justify-between p-lg">
+      <div class="flex flex-col gap-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-sm pb-md border-b border-outline-variant">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">query_stats</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface tracking-tight">KRONOS</span>
+            <span class="font-mono text-mono-sm text-outline">FINANZAS v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <a th:href="@{/dashboard}" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-surface-container-high text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a th:href="@{/lienzo}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">view_column</span>
+            <span>Lienzo Mensual</span>
+          </a>
+          <a th:href="@{/gastos-fijos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">receipt_long</span>
+            <span>Gastos Fijos</span>
+          </a>
+          <a th:href="@{/lista-mensual}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+            <span>Lista Mensual</span>
+          </a>
+          <a th:href="@{/compras-futuras}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">bookmark_add</span>
+            <span>Compras Futuras</span>
+          </a>
+          <a th:href="@{/prestamos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+            <span>Préstamos</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- User Profile Footer -->
+      <div class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center font-headline text-label-lg text-secondary shrink-0">
+            <span th:text="${#strings.substring(currentUser.displayName, 0, 1)}">U</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-on-surface truncate" th:text="${currentUser.displayName}">Usuario</span>
+            <span class="font-mono text-mono-sm text-outline truncate" th:text="${currentUser.email}">usuario@kronos.app</span>
+          </div>
+        </div>
+        <form th:action="@{/logout}" method="post">
+          <button type="submit" aria-label="Cerrar sesión" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">logout</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Mobile & Tablet Top Bar -->
+    <header class="lg:hidden sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-md py-sm flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">query_stats</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface">KRONOS</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="font-mono text-mono-sm text-secondary bg-surface-container px-sm py-xs rounded border border-outline-variant tabular-nums" th:text="${#numbers.formatDecimal(summary.balance, 1, 2) + ' €'}">0,00 €</span>
+        <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" data-kronos-menu-button class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-title-md">menu</span>
+        </button>
+      </div>
+    </header>
+    <nav th:replace="~{fragments/layout :: compactMenu('dashboard')}"></nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-md md:p-lg lg:p-xl pb-2xl lg:pb-xl flex flex-col gap-xl max-w-7xl mx-auto w-full">
+
+      <!-- Page Header + Month/Year Filters -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-lg border-b border-outline-variant pb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase">Telemetría personal · Panel de control</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Resumen financiero
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+            Filtra tus estadísticas por mes y año para revisar el equilibrio entre gastos fijos, variables e ingresos.
+          </p>
+        </div>
+
+        <!-- Filters & Primary Action -->
+        <form th:action="@{/dashboard}" method="get" class="flex flex-wrap items-end gap-sm">
+          <!-- COMPONENT: select-native (Mes) -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-xs w-32">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mes</span>
+            <select id="filter-month" name="month" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change" th:disabled="${isAnnual}">
+              <option th:each="option : ${monthOptions}" th:value="${option.value}" th:text="${option.label}" th:selected="${option.value == selectedPeriod.monthValue}">Mes</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: select-native (Año) -->
+          <label data-component-id="select-native-year" data-component-type="select" data-component-variant="native" class="flex flex-col gap-xs w-32">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Año</span>
+            <select id="filter-year" name="year" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              <option th:each="option : ${yearOptions}" th:value="${option}" th:text="${option}" th:selected="${option == selectedYear}">2026</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-xs w-32">
+            <span class="font-label text-label-sm text-on-surface-variant">Vista</span>
+            <select name="mode" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface">
+              <option value="month" th:selected="${!isAnnual}">Mes</option>
+              <option value="year" th:selected="${isAnnual}">Año</option>
+            </select>
+          </label>
+          <button type="submit" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-surface-container-high text-on-surface font-label text-label-lg border border-outline-variant hover:border-primary hover:text-primary transition-colors duration-state-change">
+            <span>Actualizar</span>
+          </button>
+          <a th:href="@{/lienzo(period=${selectedPeriod})}" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary no-underline">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_column</span>
+            <span data-design-text-token="label-lg">Abrir lienzo del mes</span>
+          </a>
+        </form>
+      </section>
+
+      <!-- Top 4 KPI Cards -->
+      <section aria-label="Indicadores principales del mes" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-lg items-stretch">
+        <!-- KPI 1: Ingresos -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Ingresos totales</h2>
+            <span class="material-symbols-outlined text-secondary text-title-md">trending_up</span>
+          </header>
+          <div class="flex flex-col gap-xs">
+            <p id="kpi-income" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(summary.income, 1, 2) + ' €'}">0,00 €</p>
+            <p id="kpi-income-sub" data-design-text-token="body-md" class="font-body text-body-md text-secondary" th:text="${isAnnual ? 'Ingresos del año ' + selectedYear : summary.movementCount + ' movimientos del mes'}">Ingresos del periodo</p>
+          </div>
+        </article>
+
+        <!-- KPI 2: Gastos Totales -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Gastos del mes</h2>
+            <span class="material-symbols-outlined text-primary text-title-md">payments</span>
+          </header>
+          <div class="flex flex-col gap-xs">
+            <p id="kpi-expenses" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(summary.expenses, 1, 2) + ' €'}">0,00 €</p>
+            <p id="kpi-expenses-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums text-balance" th:text="${'Fijos ' + #numbers.formatDecimal(summary.fixedExpenses, 1, 2) + ' € · Var. ' + #numbers.formatDecimal(summary.variableExpenses + summary.occasionalExpenses, 1, 2) + ' €'}">Gastos por categoría</p>
+          </div>
+        </article>
+
+        <!-- KPI 3: Efectivo Disponible -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Efectivo en mano</h2>
+            <span class="material-symbols-outlined text-tertiary text-title-md">account_balance_wallet</span>
+          </header>
+          <div class="flex flex-col gap-xs">
+            <p id="kpi-cash" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(cashOnHand, 1, 2) + ' €'}">0,00 €</p>
+            <p id="kpi-cash-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Saldo en efectivo</p>
+          </div>
+        </article>
+
+        <!-- KPI 4: Saldo Restante -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Saldo restante</h2>
+            <span class="material-symbols-outlined text-secondary text-title-md">savings</span>
+          </header>
+          <div class="flex flex-col gap-xs">
+            <p id="kpi-balance" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary tabular-nums" th:text="${#numbers.formatDecimal(summary.balance, 1, 2) + ' €'}">0,00 €</p>
+            <p id="kpi-balance-sub" data-design-text-token="body-md" class="font-body text-body-md text-secondary tabular-nums" th:text="${#numbers.formatDecimal(summary.savingsRate, 1, 1) + ' % disponible'}">0 % disponible</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Analytics Grid (2:1 on Desktop) -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-stretch">
+
+        <!-- Chart Panel: Flujo mensual -->
+        <article class="lg:col-span-2 bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">Evolución de ingresos y gastos</h2>
+              <p id="chart-subtitle" class="font-body text-body-md text-on-surface-variant" th:text="${'Ingresos y gastos · ' + selectedYear}">Ingresos y gastos</p>
+            </div>
+            <div class="flex items-center gap-md">
+              <div class="flex items-center gap-xs">
+                <span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span>
+                <span class="font-label text-label-sm text-on-surface-variant">Ingresos</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span>
+                <span class="font-label text-label-sm text-on-surface-variant">Gastos</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Telemetry Bar Chart -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded p-lg flex flex-col gap-md">
+            <div class="grid grid-cols-12 gap-sm sm:gap-md items-end h-52 pt-md" th:remove="all">
+              <!-- Jul -->
+              <div class="flex flex-col items-center gap-sm h-full justify-end">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" style="height: 82%;" title="Ingresos: 2.650 €"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" style="height: 58%;" title="Gastos: 1.840 €"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-outline">JUL</span>
+              </div>
+              <!-- Ago -->
+              <div class="flex flex-col items-center gap-sm h-full justify-end">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" style="height: 80%;" title="Ingresos: 2.600 €"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" style="height: 66%;" title="Gastos: 2.110 €"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-outline">AGO</span>
+              </div>
+              <!-- Sep -->
+              <div class="flex flex-col items-center gap-sm h-full justify-end">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" style="height: 85%;" title="Ingresos: 2.750 €"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" style="height: 52%;" title="Gastos: 1.690 €"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-outline">SEP</span>
+              </div>
+              <!-- Oct -->
+              <div class="flex flex-col items-center gap-sm h-full justify-end">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" style="height: 85%;" title="Ingresos: 2.750 €"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" style="height: 55%;" title="Gastos: 1.780 €"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-outline">OCT</span>
+              </div>
+              <!-- Nov -->
+              <div class="flex flex-col items-center gap-sm h-full justify-end">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" style="height: 86%;" title="Ingresos: 2.780 €"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" style="height: 59%;" title="Gastos: 1.910 €"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-outline">NOV</span>
+              </div>
+              <!-- Dic (Active) -->
+              <div class="flex flex-col items-center gap-sm h-full justify-end bg-surface-container rounded p-xs border border-outline-variant">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" style="height: 90%;" title="Ingresos: 2.850 €"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" style="height: 51%;" title="Gastos: 1.642 €"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-primary">DIC</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-12 gap-sm sm:gap-md items-end h-52 pt-md">
+              <div th:each="point, stat : ${chartPoints}" class="flex flex-col items-center gap-sm h-full justify-end" th:classappend="${!isAnnual and stat.index == selectedPeriod.monthValue - 1} ? ' bg-surface-container rounded p-xs border border-outline-variant' : ''">
+                <div class="flex items-end gap-xs w-full justify-center h-40">
+                  <div class="w-3 sm:w-4 bg-secondary rounded-sm" th:style="'height: ' + ${point.incomePercent} + '%'" th:title="${'Ingresos: ' + point.income}"></div>
+                  <div class="w-3 sm:w-4 bg-primary-container rounded-sm" th:style="'height: ' + ${point.expensePercent} + '%'" th:title="${'Gastos: ' + point.expenses}"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-outline" th:classappend="${!isAnnual and stat.index == selectedPeriod.monthValue - 1} ? ' text-primary' : ''" th:text="${point.month}">MES</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Category Breakdown -->
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex items-center justify-between gap-sm">
+            <h2 class="font-title text-title-md text-on-surface">Por categoría</h2>
+            <span class="font-mono text-mono-sm text-outline" th:text="${#numbers.formatDecimal(summary.expenses, 1, 2) + ' €'}">0,00 €</span>
+          </header>
+
+          <div class="flex flex-col gap-lg">
+            <!-- Cat 1 -->
+            <div class="flex flex-col gap-xs" th:each="category : ${categoryPoints}">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-body text-body-md text-on-surface" th:text="${category.name}">Categoría</span>
+                <span class="font-mono text-mono-md text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(category.amount, 1, 2) + ' €'}">0,00 €</span>
+              </div>
+              <div class="w-full h-1.5 bg-surface-container-lowest rounded-sm overflow-hidden">
+                <div class="h-full bg-primary-container rounded-sm" th:style="'width: ' + ${category.percent} + '%'"></div>
+              </div>
+              <span class="font-mono text-mono-sm text-outline tabular-nums" th:text="${category.percent + ' % del gasto'}">0 % del gasto</span>
+            </div>
+          </div>
+
+          <footer class="pt-md border-t border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Balance préstamos activos</span>
+            <span class="font-mono text-mono-md text-secondary tabular-nums">Saldo del periodo</span>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Bottom Row: Recent Movements & Quick Actions -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-stretch">
+
+        <!-- Recent Movements Table -->
+        <article class="lg:col-span-2 bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <h2 class="font-title text-title-md text-on-surface">Movimientos</h2>
+            <a th:href="@{/movements(period=${selectedPeriod})}" class="font-label text-label-sm text-primary hover:underline flex items-center gap-xs">
+              <span>Ver todos</span>
+              <span class="material-symbols-outlined text-body-lg">arrow_forward</span>
+            </a>
+          </header>
+          <div class="flex flex-wrap gap-sm">
+            <a th:href="@{/movements/new(type='INCOME')}" class="px-md py-sm rounded border border-secondary text-secondary font-label text-label-sm no-underline">Añadir ingreso</a>
+            <a th:href="@{/movements/new(type='EXPENSE')}" class="px-md py-sm rounded border border-primary text-primary font-label text-label-sm no-underline">Añadir gasto</a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">
+                  <th class="py-sm pr-md">Concepto</th>
+                  <th class="py-sm px-md">Tipo</th>
+                  <th class="py-sm px-md">Pago</th>
+                  <th class="py-sm pl-md text-right">Importe</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant font-body text-body-md">
+                <tr>
+                <tr th:each="movement : ${recentMovements}">
+                  <td class="py-md pr-md text-on-surface" th:text="${movement.description}">Movimiento</td>
+                  <td class="py-md px-md text-on-surface-variant" th:text="${movement.movementType}">Tipo</td>
+                  <td class="py-md px-md text-on-surface-variant" th:text="${movement.paymentMethod}">Método</td>
+                  <td class="py-md pl-md text-right font-mono text-mono-md text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(movement.amount, 1, 2) + ' €'}">0,00 €</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Quick Modules Access -->
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-md">
+          <header>
+            <h2 class="font-title text-title-md text-on-surface">Accesos directos</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Atajos a tus módulos de control mensual</p>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <a data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" th:href="@{/gastos-fijos}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm hover:border-primary transition-colors duration-state-change">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Gastos fijos</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Reutiliza datos fijos del mes</span>
+              </div>
+              <span class="material-symbols-outlined text-primary text-title-md">arrow_forward</span>
+            </a>
+
+            <a data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" th:href="@{/lista-mensual(period=${selectedPeriod})}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm hover:border-secondary transition-colors duration-state-change">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lista mensual</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Lista de compras del mes</span>
+              </div>
+              <span class="material-symbols-outlined text-secondary text-title-md">arrow_forward</span>
+            </a>
+
+            <a data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" th:href="@{/compras-futuras}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-sm hover:border-tertiary transition-colors duration-state-change">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Compras futuras</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Planifica artículos pendientes</span>
+              </div>
+              <span class="material-symbols-outlined text-tertiary text-title-md">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Mobile & Tablet Bottom Navigation Dock -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-sm py-xs grid grid-cols-5 gap-xs">
+      <a th:href="@{/dashboard}" aria-current="page" class="flex flex-col items-center justify-center py-xs rounded text-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a th:href="@{/lienzo}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">view_column</span>
+        <span class="font-label text-label-sm">Lienzo</span>
+      </a>
+      <a th:href="@{/gastos-fijos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">receipt_long</span>
+        <span class="font-label text-label-sm">Fijos</span>
+      </a>
+      <a th:href="@{/lista-mensual}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+        <span class="font-label text-label-sm">Lista</span>
+      </a>
+      <a th:href="@{/prestamos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+        <span class="font-label text-label-sm">Préstamos</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script th:remove="all">
+    (function () {
+      const dataByPeriod = {
+        '12-2026': {
+          income: '2.850,00 €',
+          incomeSub: 'Nómina + 2 ingresos extra',
+          expenses: '1.642,30 €',
+          expensesSub: 'Fijos 1.120 € · Var. 522,30 €',
+          cash: '315,50 €',
+          cashSub: '184,50 € pagado en efectivo',
+          balance: '1.207,70 €',
+          balanceSub: '42,4 % disponible del mes',
+          subtitle: 'Comparativa semestral hasta Diciembre 2026'
+        },
+        '11-2026': {
+          income: '2.780,00 €',
+          incomeSub: 'Nómina + 1 ingreso extra',
+          expenses: '1.910,00 €',
+          expensesSub: 'Fijos 1.115 € · Var. 795,00 €',
+          cash: '240,00 €',
+          cashSub: '260,00 € pagado en efectivo',
+          balance: '870,00 €',
+          balanceSub: '31,3 % disponible del mes',
+          subtitle: 'Comparativa semestral hasta Noviembre 2026'
+        },
+        '10-2026': {
+          income: '2.750,00 €',
+          incomeSub: 'Nómina mensual',
+          expenses: '1.780,40 €',
+          expensesSub: 'Fijos 1.115 € · Var. 665,40 €',
+          cash: '295,00 €',
+          cashSub: '205,00 € pagado en efectivo',
+          balance: '969,60 €',
+          balanceSub: '35,3 % disponible del mes',
+          subtitle: 'Comparativa semestral hasta Octubre 2026'
+        }
+      };
+
+      const monthSelect = document.getElementById('filter-month');
+      const yearSelect = document.getElementById('filter-year');
+
+      function updateDashboard() {
+        const key = monthSelect.value + '-' + yearSelect.value;
+        const d = dataByPeriod[key] || {
+          income: '2.620,00 €',
+          incomeSub: 'Nómina anual ' + yearSelect.value,
+          expenses: '1.710,00 €',
+          expensesSub: 'Fijos 1.080 € · Var. 630,00 €',
+          cash: '280,00 €',
+          cashSub: '220,00 € pagado en efectivo',
+          balance: '910,00 €',
+          balanceSub: '34,7 % disponible del mes',
+          subtitle: 'Histórico ' + monthSelect.options[monthSelect.selectedIndex].text + ' ' + yearSelect.value
+        };
+        document.getElementById('kpi-income').textContent = d.income;
+        document.getElementById('kpi-income-sub').textContent = d.incomeSub;
+        document.getElementById('kpi-expenses').textContent = d.expenses;
+        document.getElementById('kpi-expenses-sub').textContent = d.expensesSub;
+        document.getElementById('kpi-cash').textContent = d.cash;
+        document.getElementById('kpi-cash-sub').textContent = d.cashSub;
+        document.getElementById('kpi-balance').textContent = d.balance;
+        document.getElementById('kpi-balance-sub').textContent = d.balanceSub;
+        document.getElementById('chart-subtitle').textContent = d.subtitle;
+      }
+
+      if (monthSelect && yearSelect) {
+        monthSelect.addEventListener('change', updateDashboard);
+        yearSelect.addEventListener('change', updateDashboard);
+      }
+    })();
+  </script>
+
+
+<th:block th:replace="~{fragments/layout :: mobileMenu}"></th:block>
+<th:block th:replace="~{fragments/layout :: feedback}"></th:block>
+</body></html>

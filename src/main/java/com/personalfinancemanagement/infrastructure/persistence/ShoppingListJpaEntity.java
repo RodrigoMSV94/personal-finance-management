@@ -21,4 +21,9 @@ public class ShoppingListJpaEntity {
     private int year;
     @Column(name = "list_month", nullable = false)
     private int month;
+    @Column(name = "include_purchased_as_variable", nullable = false)
+    private boolean includePurchasedAsVariable;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aggregate_movement_id", unique = true)
+    private FinancialMovementJpaEntity aggregateMovement;
 }

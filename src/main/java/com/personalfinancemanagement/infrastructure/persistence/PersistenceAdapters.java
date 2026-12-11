@@ -6,6 +6,7 @@ import com.personalfinancemanagement.application.port.FinancialMovementPort.Move
 import com.personalfinancemanagement.domain.movement.FinancialMovement;
 import com.personalfinancemanagement.domain.movement.ExpenseType;
 import com.personalfinancemanagement.domain.movement.MovementType;
+import com.personalfinancemanagement.domain.movement.PaymentMethod;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -134,6 +135,13 @@ class FinancialMovementPersistenceAdapter implements FinancialMovementPort {
     @Transactional(readOnly = true)
     public BigDecimal totalForUser(long userId, MovementType type, LocalDate from, LocalDate until) {
         return movements.sumOwned(userId, type, from, until);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal totalForUserByPaymentMethod(long userId, MovementType type, PaymentMethod paymentMethod,
+                                                  LocalDate from, LocalDate until) {
+        return movements.sumOwnedByPaymentMethod(userId, type, paymentMethod, from, until);
     }
 
     @Override

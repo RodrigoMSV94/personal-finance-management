@@ -4,6 +4,8 @@ import com.personalfinancemanagement.application.port.FinancialMovementPort;
 import com.personalfinancemanagement.application.port.FinancialMovementPort.MovementPage;
 import com.personalfinancemanagement.domain.movement.FinancialMovement;
 import com.personalfinancemanagement.domain.movement.MovementType;
+import com.personalfinancemanagement.domain.movement.PaymentMethod;
+import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,5 +43,11 @@ public class FinancialMovementService {
     @Transactional(readOnly = true)
     public MovementPage search(long userId, LocalDate from, LocalDate until, MovementType type, int page, int pageSize) {
         return movementPort.findForUser(userId, from, until, type, page, pageSize);
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal totalByPaymentMethod(long userId, MovementType type, PaymentMethod paymentMethod,
+                                           LocalDate from, LocalDate until) {
+        return movementPort.totalForUserByPaymentMethod(userId, type, paymentMethod, from, until);
     }
 }

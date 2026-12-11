@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/kronos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso y Registro — KRONOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <main class="min-h-screen flex items-center justify-center p-md md:p-xl bg-surface">
+    <div class="w-full max-w-md flex flex-col gap-xl">
+
+      <!-- Brand Header -->
+      <header class="flex flex-col items-center text-center gap-sm">
+        <div class="w-12 h-12 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md">query_stats</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase">KRONOS · Telemetría Financiera</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+            Controla tu mes con precisión
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty">
+            Inicia sesión o crea tu cuenta personal para gestionar tus gastos, listas y préstamos.
+          </p>
+        </div>
+      </header>
+
+      <!-- Auth Card -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-lg md:p-xl flex flex-col gap-lg">
+
+        <!-- Mode Switcher Tabs -->
+        <div role="tablist" aria-label="Modo de acceso" class="grid grid-cols-2 gap-xs bg-surface-container-lowest p-xs rounded border border-outline-variant">
+          <button id="tab-login" role="tab" type="button" th:attr="aria-selected=${!showRegister}" aria-controls="panel-login" class="py-sm px-md rounded bg-surface-container-high text-primary font-label text-label-lg transition-colors duration-state-change">
+            Iniciar sesión
+          </button>
+          <button id="tab-register" role="tab" type="button" th:attr="aria-selected=${showRegister}" aria-controls="panel-register" class="py-sm px-md rounded text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            Crear cuenta
+          </button>
+        </div>
+
+        <!-- Login Form Panel -->
+        <form id="panel-login" th:action="@{/login}" method="post" role="tabpanel" aria-labelledby="tab-login" th:hidden="${showRegister}" class="flex flex-col gap-md">
+          <p th:if="${param.error}" role="alert" class="font-body text-body-md text-error">El correo o la contraseña no son correctos.</p>
+          <p th:if="${param.registered}" role="status" class="font-body text-body-md text-secondary">Cuenta creada. Ya puedes iniciar sesión.</p>
+          <!-- COMPONENT: input-field-icon (Correo) -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Correo electrónico</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-outline text-title-md pointer-events-none">mail</span>
+              <input type="email" name="username" required autocomplete="email" placeholder="elena@kronos.app" inputmode="email" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-2xl pr-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            </div>
+          </label>
+
+          <!-- Password -->
+          <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs w-full">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contraseña</span>
+              <a href="#recuperar" class="font-label text-label-sm text-primary hover:underline">¿Olvidaste tu contraseña?</a>
+            </div>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-outline text-title-md pointer-events-none">lock</span>
+              <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-2xl pr-2xl py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              <button type="button" data-toggle-pass="login-password" aria-label="Mostrar contraseña" class="absolute right-sm inline-flex items-center justify-center w-8 h-8 text-outline hover:text-on-surface">
+                <span class="material-symbols-outlined text-title-md">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-sm w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Entrar al panel</span>
+          </button>
+        </form>
+
+        <!-- Register Form Panel (Nombre, Correo, Contraseña) -->
+        <form id="panel-register" th:action="@{/register}" th:object="${registrationForm}" method="post" role="tabpanel" aria-labelledby="tab-register" th:hidden="${!showRegister}" class="flex flex-col gap-md">
+          <p th:if="${#fields.hasErrors('*')}" role="alert" class="font-body text-body-md text-error">Revisa los campos indicados y vuelve a intentarlo.</p>
+          <p th:if="${errorMessage}" role="alert" class="font-body text-body-md text-error" th:text="${errorMessage}"></p>
+          <!-- Nombre -->
+          <label data-component-id="input-field-icon-name" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Nombre completo</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-outline text-title-md pointer-events-none">person</span>
+              <input type="text" th:field="*{displayName}" required autocomplete="name" placeholder="Ej. Gerardo Morales" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-2xl pr-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            </div>
+            <span th:errors="*{displayName}" role="alert" class="font-label text-label-sm text-error"></span>
+          </label>
+
+          <!-- Correo -->
+          <label data-component-id="input-field-icon-reg" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Correo electrónico</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-outline text-title-md pointer-events-none">mail</span>
+              <input type="email" th:field="*{email}" required autocomplete="email" placeholder="elena@kronos.app" inputmode="email" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-2xl pr-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            </div>
+            <span th:errors="*{email}" role="alert" class="font-label text-label-sm text-error"></span>
+          </label>
+
+          <!-- Contraseña -->
+          <label data-component-id="input-field-password-reg" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs w-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contraseña</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-md text-outline text-title-md pointer-events-none">lock</span>
+              <input id="reg-password" type="password" th:field="*{password}" required minlength="10" maxlength="72" autocomplete="new-password" placeholder="Mínimo 10 caracteres" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-2xl pr-2xl py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              <button type="button" data-toggle-pass="reg-password" aria-label="Mostrar contraseña" class="absolute right-sm inline-flex items-center justify-center w-8 h-8 text-outline hover:text-on-surface">
+                <span class="material-symbols-outlined text-title-md">visibility</span>
+              </button>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Usa letras, números y al menos un símbolo</span>
+            <span th:errors="*{password}" role="alert" class="font-label text-label-sm text-error"></span>
+          </label>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-sm w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Crear cuenta personal</span>
+          </button>
+        </form>
+
+      </section>
+
+      <footer class="text-center">
+        <p class="font-mono text-mono-sm text-outline">Sesión cifrada · Java + Thymeleaf Ready</p>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const panelLogin = document.getElementById('panel-login');
+      const panelRegister = document.getElementById('panel-register');
+      const initialMode = panelRegister && !panelRegister.hidden ? 'register' : 'login';
+
+      function setMode(mode) {
+        const isLogin = mode === 'login';
+        tabLogin.setAttribute('aria-selected', String(isLogin));
+        tabRegister.setAttribute('aria-selected', String(!isLogin));
+
+        if (isLogin) {
+          tabLogin.className = 'py-sm px-md rounded bg-surface-container-high text-primary font-label text-label-lg transition-colors duration-state-change';
+          tabRegister.className = 'py-sm px-md rounded text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+          panelLogin.hidden = false;
+          panelRegister.hidden = true;
+          panelLogin.classList.remove('hidden');
+          panelRegister.classList.add('hidden');
+        } else {
+          tabRegister.className = 'py-sm px-md rounded bg-surface-container-high text-primary font-label text-label-lg transition-colors duration-state-change';
+          tabLogin.className = 'py-sm px-md rounded text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+          panelRegister.hidden = false;
+          panelLogin.hidden = true;
+          panelRegister.classList.remove('hidden');
+          panelLogin.classList.add('hidden');
+        }
+      }
+
+      tabLogin.addEventListener('click', function () { setMode('login'); });
+      tabRegister.addEventListener('click', function () { setMode('register'); });
+      setMode(initialMode);
+
+      document.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const input = document.getElementById(btn.getAttribute('data-toggle-pass'));
+          if (!input) return;
+          const isPass = input.type === 'password';
+          input.type = isPass ? 'text' : 'password';
+          btn.querySelector('span').textContent = isPass ? 'visibility_off' : 'visibility';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

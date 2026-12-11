@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/kronos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista Mensual — KRONOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Sidebar Desktop (Portátil) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant justify-between p-lg">
+      <div class="flex flex-col gap-xl">
+        <div class="flex items-center gap-sm pb-md border-b border-outline-variant">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">query_stats</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface tracking-tight">KRONOS</span>
+            <span class="font-mono text-mono-sm text-outline">FINANZAS v2.4</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <a th:href="@{/dashboard}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a th:href="@{/lienzo}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">view_column</span>
+            <span>Lienzo Mensual</span>
+          </a>
+          <a th:href="@{/gastos-fijos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">receipt_long</span>
+            <span>Gastos Fijos</span>
+          </a>
+          <a th:href="@{/lista-mensual}" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-surface-container-high text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">shopping_cart</span>
+            <span>Lista Mensual</span>
+          </a>
+          <a th:href="@{/compras-futuras}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">bookmark_add</span>
+            <span>Compras Futuras</span>
+          </a>
+          <a th:href="@{/prestamos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+            <span>Préstamos</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center font-headline text-label-lg text-secondary shrink-0">
+            <span th:text="${#strings.substring(currentUser.displayName, 0, 1)}">U</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-on-surface truncate" th:text="${currentUser.displayName}">Usuario</span>
+            <span class="font-mono text-mono-sm text-outline truncate" th:text="${currentUser.email}">usuario@kronos.app</span>
+          </div>
+        </div>
+        <form th:action="@{/logout}" method="post"><button type="submit" aria-label="Cerrar sesión" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md">logout</span>
+        </button></form>
+      </div>
+    </aside>
+
+    <!-- Mobile & Tablet Top Bar -->
+    <header class="lg:hidden sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-md py-sm flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">query_stats</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface">KRONOS</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="font-mono text-mono-sm text-secondary bg-surface-container px-sm py-xs rounded border border-outline-variant tabular-nums" th:text="${#numbers.formatDecimal(purchasedTotal, 1, 2) + ' €'}">0,00 €</span>
+        <button type="button" aria-label="Abrir menú" aria-expanded="false" data-kronos-menu-button class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-title-md">menu</span>
+        </button>
+      </div>
+    </header>
+    <nav th:replace="~{fragments/layout :: compactMenu('shopping')}"></nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-md md:p-lg lg:p-xl pb-2xl lg:pb-xl flex flex-col gap-xl max-w-7xl mx-auto w-full">
+
+      <!-- Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-lg border-b border-outline-variant pb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase" th:text="${'Abastecimiento · ' + selectedPeriod}">Abastecimiento</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Lista mensual
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+            Apunta productos habituales como yogurt, leche o arroz, organiza tus tiendas y decide si sumar lo comprado a tus gastos variables.
+          </p>
+        </div>
+
+        <!-- Optional Sum to Variables Toggle -->
+        <div class="bg-surface-container border border-outline-variant rounded p-md flex items-center gap-md">
+          <label class="flex items-center gap-sm cursor-pointer">
+            <select name="include" form="include-purchased-form" id="sync-variables" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-sm py-xs font-body text-body-md text-on-surface">
+              <option value="false" th:selected="${!includePurchasedAsVariable}">No sumar automáticamente</option>
+              <option value="true" th:selected="${includePurchasedAsVariable}">Sumar comprado a gastos variables</option>
+            </select>
+            <span class="font-label text-label-sm text-on-surface">Sumar comprado a gastos variables</span>
+          </label>
+          <span id="purchased-total-badge" class="font-mono text-mono-md text-secondary tabular-nums" th:text="${#numbers.formatDecimal(purchasedTotal, 1, 2) + ' €'}">0,00 €</span>
+        </div>
+        <form th:action="@{/lista-mensual}" method="get" class="flex items-end gap-sm">
+          <label class="font-label text-label-sm text-on-surface-variant">Mes<input type="month" name="period" th:value="${selectedPeriod}" class="kronos-input"></label>
+          <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Ver</button>
+        </form>
+      </section>
+      <form id="include-purchased-form" th:action="@{/shopping-list/include-purchased}" method="post" class="flex flex-wrap items-end gap-sm">
+        <input type="hidden" name="period" th:value="${selectedPeriod}">
+        <label class="font-label text-label-sm text-on-surface-variant">Categoría para compras
+          <select name="categoryId" required class="kronos-input">
+            <option th:each="category : ${expenseCategories}" th:value="${category.id}" th:text="${category.name}">Categoría</option>
+          </select>
+        </label>
+        <button type="submit" class="px-md py-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Guardar opción</button>
+      </form>
+
+      <!-- Two-column layout: Products (2/3) + Stores Sub-option (1/3) -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+
+        <!-- Left 2 Columns: Add Product + Shopping List -->
+        <div class="lg:col-span-2 flex flex-col gap-lg">
+
+          <!-- Add Product Form -->
+          <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+            <h2 class="font-title text-title-md text-on-surface">Agregar producto</h2>
+            <form id="form-add-product" th:action="@{/shopping-list/items}" th:object="${itemForm}" method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-md items-end">
+              <input type="hidden" name="period" th:value="${selectedPeriod}">
+              <label class="flex flex-col gap-xs sm:col-span-2">
+                <span class="font-label text-label-sm text-on-surface-variant">Producto</span>
+                <input id="prod-name" th:field="*{name}" type="text" required placeholder="Ej. Yogur griego, Leche, Arroz..." class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Tienda</span>
+                <select id="prod-store" th:field="*{storeName}" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  <option value="">Sin tienda</option>
+                  <option th:each="store : ${stores}" th:value="${store.name}" th:text="${store.name}">Tienda</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Precio (€)</span>
+                <input id="prod-price" th:field="*{unitPrice}" type="number" step="0.01" min="0" placeholder="4.50" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Cantidad</span><input th:field="*{quantity}" type="number" step="0.001" min="0" required class="kronos-input"></label>
+              <label class="flex flex-col gap-xs sm:col-span-3"><span class="font-label text-label-sm text-on-surface-variant">Observaciones</span><input th:field="*{notes}" type="text" class="kronos-input"></label>
+              <div class="sm:col-span-4 flex justify-end">
+                <button type="submit" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md">add</span>
+                  <span>Añadir a la lista</span>
+                </button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Product List -->
+          <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-md border-b border-outline-variant">
+              <h2 class="font-title text-title-md text-on-surface">Productos del mes</h2>
+              <span class="font-mono text-mono-sm text-outline">Marca los comprados</span>
+            </header>
+
+            <ul id="product-list" class="flex flex-col gap-sm" th:remove="all">
+              <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md">
+                <label class="flex items-center gap-md cursor-pointer min-w-0">
+                  <input type="checkbox" checked class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-body text-body-md text-on-surface truncate">Leche semidesnatada (pack 6)</span>
+                    <span class="font-mono text-mono-sm text-outline">Mercadona</span>
+                  </div>
+                </label>
+                <span class="prod-price font-mono text-mono-md text-secondary tabular-nums shrink-0" data-price="6.90">6,90 €</span>
+              </li>
+
+              <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md">
+                <label class="flex items-center gap-md cursor-pointer min-w-0">
+                  <input type="checkbox" checked class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-body text-body-md text-on-surface truncate">Yogurt natural sin azúcar</span>
+                    <span class="font-mono text-mono-sm text-outline">Mercadona</span>
+                  </div>
+                </label>
+                <span class="prod-price font-mono text-mono-md text-secondary tabular-nums shrink-0" data-price="3.60">3,60 €</span>
+              </li>
+
+              <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md">
+                <label class="flex items-center gap-md cursor-pointer min-w-0">
+                  <input type="checkbox" checked class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-body text-body-md text-on-surface truncate">Arroz basmati + compra básica</span>
+                    <span class="font-mono text-mono-sm text-outline">Carrefour</span>
+                  </div>
+                </label>
+                <span class="prod-price font-mono text-mono-md text-secondary tabular-nums shrink-0" data-price="299.00">299,00 €</span>
+              </li>
+
+              <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md">
+                <label class="flex items-center gap-md cursor-pointer min-w-0">
+                  <input type="checkbox" checked class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-body text-body-md text-on-surface truncate">Fruta y verdura de temporada</span>
+                    <span class="font-mono text-mono-sm text-outline">Frutería Local</span>
+                  </div>
+                </label>
+                <span class="prod-price font-mono text-mono-md text-secondary tabular-nums shrink-0" data-price="39.00">39,00 €</span>
+              </li>
+
+              <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md">
+                <label class="flex items-center gap-md cursor-pointer min-w-0">
+                  <input type="checkbox" class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-body text-body-md text-on-surface truncate">Aceite de oliva virgen extra</span>
+                    <span class="font-mono text-mono-sm text-outline">Carrefour · Pendiente</span>
+                  </div>
+                </label>
+                <span class="prod-price font-mono text-mono-md text-on-surface-variant tabular-nums shrink-0" data-price="18.50">18,50 €</span>
+              </li>
+            </ul>
+            <ul id="product-list" class="flex flex-col gap-sm">
+              <li th:each="item : ${items}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md">
+                <form th:action="@{/shopping-list/items/{id}(id=${item.id})}" method="post" class="flex items-center justify-between gap-md w-full">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}">
+                  <input type="hidden" name="name" th:value="${item.name}"><input type="hidden" name="quantity" th:value="${item.quantity}">
+                  <input type="hidden" name="unitPrice" th:value="${item.unitPrice}"><input type="hidden" name="storeName" th:value="${item.storeName}">
+                  <input type="hidden" name="notes" th:value="${item.notes}">
+                  <label class="flex items-center gap-md cursor-pointer min-w-0">
+                    <input type="checkbox" name="purchased" value="true" th:checked="${item.purchased}" onchange="this.form.submit()" class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">
+                    <span class="flex flex-col min-w-0"><span class="font-body text-body-md text-on-surface truncate" th:text="${item.name}">Producto</span><span class="font-mono text-mono-sm text-outline" th:text="${item.quantity + ' · ' + (item.storeName == null ? 'Sin tienda' : item.storeName)}">Cantidad · Tienda</span></span>
+                  </label>
+                  <span class="prod-price font-mono text-mono-md text-secondary tabular-nums shrink-0" th:text="${#numbers.formatDecimal(item.total(), 1, 2) + ' €'}">0,00 €</span>
+                </form>
+                <form th:action="@{/shopping-list/items/{id}/delete(id=${item.id})}" method="post">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}">
+                  <button type="submit" class="ml-sm font-label text-label-sm text-error">Eliminar</button>
+                </form>
+              </li>
+              <li th:if="${#lists.isEmpty(items)}" class="font-body text-body-md text-on-surface-variant">Añade el primer producto de este mes.</li>
+            </ul>
+            <form th:action="@{/shopping-list/register-purchases}" method="post" class="flex flex-wrap items-end gap-sm border-t border-outline-variant pt-md">
+              <input type="hidden" name="period" th:value="${selectedPeriod}">
+              <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Categoría del gasto</span>
+                <select name="categoryId" required class="kronos-input"><option th:each="category : ${expenseCategories}" th:value="${category.id}" th:text="${category.name}">Categoría</option></select>
+              </label>
+              <button type="submit" class="px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">Registrar comprados como gasto</button>
+            </form>
+          </article>
+        </div>
+
+        <!-- Right Column: Sub-option Tiendas -->
+        <aside id="stores-panel" class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+          <header class="pb-md border-b border-outline-variant">
+            <h2 class="font-title text-title-md text-on-surface">Tiendas registradas</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Subopción para clasificar tus compras</p>
+          </header>
+
+          <form id="form-add-store" th:action="@{/stores}" method="post" class="flex gap-sm">
+            <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="shopping">
+            <input id="store-name" name="name" type="text" required placeholder="Nueva tienda..." class="flex-1 min-w-0 rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <button type="submit" aria-label="Agregar tienda" class="inline-flex items-center justify-center px-md py-sm rounded bg-surface-container-high text-primary border border-outline-variant hover:border-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">add_business</span>
+            </button>
+          </form>
+
+          <ul id="store-list" class="flex flex-col gap-sm" th:remove="all">
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Mercadona</span>
+              <span class="font-mono text-mono-sm text-outline">Supermercado</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Carrefour</span>
+              <span class="font-mono text-mono-sm text-outline">Hipermercado</span>
+            </li>
+            <li class="bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Frutería Local</span>
+              <span class="font-mono text-mono-sm text-outline">Proximidad</span>
+            </li>
+          </ul>
+          <ul id="store-list" class="flex flex-col gap-sm">
+            <li th:each="store : ${stores}" class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-body text-body-md text-on-surface" th:text="${store.name}">Tienda</span>
+                <span class="font-mono text-mono-sm text-secondary">Activa</span>
+              </div>
+              <div class="flex flex-wrap gap-sm">
+                <form th:action="@{/stores/{id}(id=${store.id})}" method="post" class="flex flex-1 min-w-0 gap-xs">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="shopping">
+                  <input name="name" th:value="${store.name}" required maxlength="120" aria-label="Editar nombre de tienda" class="flex-1 min-w-0 rounded bg-surface-container border border-outline-variant px-sm py-xs font-body text-body-sm text-on-surface">
+                  <button type="submit" class="px-sm py-xs rounded border border-outline-variant text-on-surface-variant font-label text-label-sm">Guardar</button>
+                </form>
+                <form th:action="@{/stores/{id}/deactivate(id=${store.id})}" method="post">
+                  <input type="hidden" name="period" th:value="${selectedPeriod}"><input type="hidden" name="returnTo" value="shopping">
+                  <button type="submit" class="px-sm py-xs rounded border border-error text-error font-label text-label-sm">Desactivar</button>
+                </form>
+              </div>
+            </li>
+          </ul>
+        </aside>
+
+      </section>
+
+    </main>
+
+    <!-- Mobile & Tablet Bottom Navigation Dock -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-sm py-xs grid grid-cols-5 gap-xs">
+      <a th:href="@{/dashboard}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">dashboard</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a th:href="@{/lienzo}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">view_column</span>
+        <span class="font-label text-label-sm">Lienzo</span>
+      </a>
+      <a th:href="@{/gastos-fijos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">receipt_long</span>
+        <span class="font-label text-label-sm">Fijos</span>
+      </a>
+      <a th:href="@{/lista-mensual}" aria-current="page" class="flex flex-col items-center justify-center py-xs rounded text-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">shopping_cart</span>
+        <span class="font-label text-label-sm">Lista</span>
+      </a>
+      <a th:href="@{/prestamos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+        <span class="font-label text-label-sm">Préstamos</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script th:remove="all">
+    (function () {
+      function recalcPurchased() {
+        let total = 0;
+        document.querySelectorAll('#product-list li').forEach(function (li) {
+          const check = li.querySelector('.prod-check');
+          const priceEl = li.querySelector('.prod-price');
+          const price = parseFloat(priceEl.getAttribute('data-price')) || 0;
+          if (check.checked) {
+            total += price;
+            priceEl.classList.remove('text-on-surface-variant');
+            priceEl.classList.add('text-secondary');
+          } else {
+            priceEl.classList.add('text-on-surface-variant');
+            priceEl.classList.remove('text-secondary');
+          }
+        });
+        document.getElementById('purchased-total-badge').textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      }
+
+      document.getElementById('product-list').addEventListener('change', recalcPurchased);
+
+      document.getElementById('form-add-product').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('prod-name').value.trim();
+        const store = document.getElementById('prod-store').value;
+        const price = parseFloat(document.getElementById('prod-price').value);
+        if (!name || isNaN(price)) return;
+
+        const li = document.createElement('li');
+        li.className = 'bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between gap-md';
+        li.innerHTML =
+          '<label class="flex items-center gap-md cursor-pointer min-w-0">' +
+            '<input type="checkbox" class="prod-check w-5 h-5 rounded bg-surface-container border-outline-variant text-secondary-container focus:ring-secondary">' +
+            '<div class="flex flex-col min-w-0">' +
+              '<span class="font-body text-body-md text-on-surface truncate"></span>' +
+              '<span class="font-mono text-mono-sm text-outline"></span>' +
+            '</div>' +
+          '</label>' +
+          '<span class="prod-price font-mono text-mono-md text-on-surface-variant tabular-nums shrink-0"></span>';
+        li.querySelector('.font-body').textContent = name;
+        li.querySelector('.font-mono.text-outline').textContent = store + ' · Pendiente';
+        const priceEl = li.querySelector('.prod-price');
+        priceEl.setAttribute('data-price', price.toFixed(2));
+        priceEl.textContent = price.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+        document.getElementById('product-list').prepend(li);
+        e.target.reset();
+        recalcPurchased();
+      });
+
+      document.getElementById('form-add-store').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const storeName = document.getElementById('store-name').value.trim();
+        if (!storeName) return;
+
+        const li = document.createElement('li');
+        li.className = 'bg-surface-container-lowest border border-outline-variant rounded p-md flex items-center justify-between';
+        li.innerHTML = '<span class="font-body text-body-md text-on-surface"></span><span class="font-mono text-mono-sm text-outline">Tienda</span>';
+        li.querySelector('span').textContent = storeName;
+        document.getElementById('store-list').appendChild(li);
+
+        const opt = document.createElement('option');
+        opt.value = storeName;
+        opt.textContent = storeName;
+        document.getElementById('prod-store').appendChild(opt);
+        e.target.reset();
+      });
+    })();
+  </script>
+
+
+<th:block th:replace="~{fragments/layout :: mobileMenu}"></th:block>
+<th:block th:replace="~{fragments/layout :: feedback}"></th:block>
+</body></html>

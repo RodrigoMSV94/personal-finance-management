@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/css/kronos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compras Futuras — KRONOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Sidebar Desktop (Portátil) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant justify-between p-lg">
+      <div class="flex flex-col gap-xl">
+        <div class="flex items-center gap-sm pb-md border-b border-outline-variant">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">query_stats</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface tracking-tight">KRONOS</span>
+            <span class="font-mono text-mono-sm text-outline">FINANZAS v2.4</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <a th:href="@{/dashboard}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a th:href="@{/lienzo}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">view_column</span>
+            <span>Lienzo Mensual</span>
+          </a>
+          <a th:href="@{/gastos-fijos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">receipt_long</span>
+            <span>Gastos Fijos</span>
+          </a>
+          <a th:href="@{/lista-mensual}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+            <span>Lista Mensual</span>
+          </a>
+          <a th:href="@{/compras-futuras}" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-surface-container-high text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">bookmark_add</span>
+            <span>Compras Futuras</span>
+          </a>
+          <a th:href="@{/prestamos}" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+            <span>Préstamos</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center font-headline text-label-lg text-secondary shrink-0">
+            <span th:text="${#strings.substring(currentUser.displayName, 0, 1)}">U</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-on-surface truncate" th:text="${currentUser.displayName}">Usuario</span>
+            <span class="font-mono text-mono-sm text-outline truncate" th:text="${currentUser.email}">usuario@kronos.app</span>
+          </div>
+        </div>
+        <form th:action="@{/logout}" method="post"><button type="submit" aria-label="Cerrar sesión" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md">logout</span>
+        </button></form>
+      </div>
+    </aside>
+
+    <!-- Mobile & Tablet Top Bar -->
+    <header class="lg:hidden sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-md py-sm flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">query_stats</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface">KRONOS</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="font-mono text-mono-sm text-tertiary bg-surface-container px-sm py-xs rounded border border-outline-variant tabular-nums" th:text="${#lists.size(purchases) + ' deseos'}">0 deseos</span>
+        <button type="button" aria-label="Abrir menú" aria-expanded="false" data-kronos-menu-button class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-title-md">menu</span>
+        </button>
+      </div>
+    </header>
+    <nav th:replace="~{fragments/layout :: compactMenu('future')}"></nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-md md:p-lg lg:p-xl pb-2xl lg:pb-xl flex flex-col gap-xl max-w-7xl mx-auto w-full">
+
+      <!-- Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-lg border-b border-outline-variant pb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase">Planificación sin fecha · Reserva</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Compras futuras
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+            Guarda compras que quieres hacer más adelante y envíalas directo a tu lienzo limpio cuando inicies el mes indicado.
+          </p>
+        </div>
+
+        <div class="bg-surface-container border border-outline-variant rounded px-md py-sm flex items-center gap-md">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase">Total estimado:</span>
+          <span id="future-total" class="font-mono text-mono-lg text-tertiary tabular-nums" th:text="${#numbers.formatDecimal(estimatedTotal, 1, 2) + ' €'}">0,00 €</span>
+        </div>
+      </section>
+
+      <!-- Add Future Purchase -->
+      <section class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-on-surface">Añadir compra futura</h2>
+        <form id="form-future" th:action="@{/compras-futuras}" th:object="${purchaseForm}" method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-md items-end">
+          <label class="flex flex-col gap-xs sm:col-span-2">
+            <span class="font-label text-label-sm text-on-surface-variant">Artículo o meta</span>
+            <input id="future-name" th:field="*{name}" type="text" required placeholder="Ej. Monitor 27 pulgadas, Zapatillas..." class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Precio estimado (€)</span>
+            <input id="future-price" th:field="*{estimatedPrice}" type="number" step="0.01" min="0" required placeholder="240.00" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-md py-sm font-mono text-mono-md text-on-surface placeholder-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-variant">Prioridad</span>
+            <select th:field="*{priority}" class="kronos-input"><option th:each="option : ${priorities}" th:value="${option}" th:text="${option}">MEDIA</option></select>
+          </label>
+          <label class="flex flex-col gap-xs sm:col-span-3"><span class="font-label text-label-sm text-on-surface-variant">Notas</span><input th:field="*{notes}" class="kronos-input"></label>
+          <div class="flex items-end">
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md">bookmark_add</span>
+              <span>Guardar</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Future Purchases Grid -->
+      <section id="future-grid" class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch" th:remove="all">
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-primary uppercase">Prioridad alta</span>
+              <h3 class="font-title text-title-md text-on-surface">Silla ergonómica de estudio</h3>
+            </div>
+            <span class="font-mono text-mono-lg text-on-surface tabular-nums">320,00 €</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant">Para mejorar la postura en el escritorio al programar en Java.</p>
+          <footer class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-outline">Sin fecha definida</span>
+            <button type="button" class="btn-move-lienzo inline-flex items-center gap-xs px-md py-xs rounded bg-surface-container-high text-secondary border border-outline-variant hover:border-secondary font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg">view_column</span>
+              <span>Agregar al lienzo</span>
+            </button>
+          </footer>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-tertiary uppercase">Prioridad media</span>
+              <h3 class="font-title text-title-md text-on-surface text-balance">Monitor 27&#34; 4K USB-C</h3>
+            </div>
+            <span class="font-mono text-mono-lg text-on-surface tabular-nums">285,00 €</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant">Segunda pantalla para trabajar más cómodo desde casa.</p>
+          <footer class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-outline">Sin fecha definida</span>
+            <button type="button" class="btn-move-lienzo inline-flex items-center gap-xs px-md py-xs rounded bg-surface-container-high text-secondary border border-outline-variant hover:border-secondary font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg">view_column</span>
+              <span>Agregar al lienzo</span>
+            </button>
+          </footer>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-outline uppercase">Opcional</span>
+              <h3 class="font-title text-title-md text-on-surface">Cafetera espresso compacta</h3>
+            </div>
+            <span class="font-mono text-mono-lg text-on-surface tabular-nums">145,00 €</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant text-balance">Para reducir el gasto mensual de café fuera de casa.</p>
+          <footer class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-outline">Sin fecha definida</span>
+            <button type="button" class="btn-move-lienzo inline-flex items-center gap-xs px-md py-xs rounded bg-surface-container-high text-secondary border border-outline-variant hover:border-secondary font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg">view_column</span>
+              <span>Agregar al lienzo</span>
+            </button>
+          </footer>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-outline uppercase">Opcional</span>
+              <h3 class="font-title text-title-md text-on-surface">Zapatillas de entrenamiento</h3>
+            </div>
+            <span class="font-mono text-mono-lg text-on-surface tabular-nums">95,00 €</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant">Renovar calzado deportivo cuando haya oferta.</p>
+          <footer class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-outline">Sin fecha definida</span>
+            <button type="button" class="btn-move-lienzo inline-flex items-center gap-xs px-md py-xs rounded bg-surface-container-high text-secondary border border-outline-variant hover:border-secondary font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg">view_column</span>
+              <span>Agregar al lienzo</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+      <section id="future-grid" class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+        <article th:each="purchase : ${purchases}" class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs"><span class="font-mono text-mono-sm text-primary uppercase" th:text="${purchase.priority}">Prioridad</span>
+              <h3 class="font-title text-title-md text-on-surface" th:text="${purchase.name}">Compra planificada</h3></div>
+            <span class="font-mono text-mono-lg text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(purchase.estimatedPrice, 1, 2) + ' €'}">0,00 €</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant" th:text="${purchase.notes}">Notas</p>
+          <footer class="pt-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-sm">
+            <form th:action="@{/compras-futuras/{id}/add-to-canvas(id=${purchase.id})}" method="post" class="flex flex-wrap gap-sm items-center">
+              <input type="hidden" name="period" th:value="${selectedPeriod}">
+              <select name="categoryId" required class="kronos-input"><option th:each="category : ${expenseCategories}" th:value="${category.id}" th:text="${category.name}">Categoría</option></select>
+              <button type="submit" class="btn-move-lienzo inline-flex items-center gap-xs px-md py-xs rounded bg-surface-container-high text-secondary border border-outline-variant hover:border-secondary font-label text-label-sm">Agregar al lienzo</button>
+            </form>
+            <form th:action="@{/compras-futuras/{id}/delete(id=${purchase.id})}" method="post">
+              <button type="submit" class="font-label text-label-sm text-error">Eliminar</button>
+            </form>
+          </footer>
+        </article>
+        <p th:if="${#lists.isEmpty(purchases)}" class="font-body text-body-md text-on-surface-variant">Aún no tienes compras planificadas. Añade la primera arriba.</p>
+      </section>
+
+    </main>
+
+    <!-- Mobile & Tablet Bottom Navigation Dock -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-sm py-xs grid grid-cols-5 gap-xs">
+      <a th:href="@{/dashboard}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">dashboard</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a th:href="@{/lienzo}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">view_column</span>
+        <span class="font-label text-label-sm">Lienzo</span>
+      </a>
+      <a th:href="@{/gastos-fijos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">receipt_long</span>
+        <span class="font-label text-label-sm">Fijos</span>
+      </a>
+      <a th:href="@{/lista-mensual}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+        <span class="font-label text-label-sm">Lista</span>
+      </a>
+      <a th:href="@{/prestamos}" class="flex flex-col items-center justify-center py-xs rounded text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+        <span class="font-label text-label-sm">Préstamos</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script th:remove="all">
+    (function () {
+      document.getElementById('future-grid').addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-move-lienzo');
+        if (!btn) return;
+        btn.innerHTML = '<span class="material-symbols-outlined text-body-lg">check</span><span>Añadido al lienzo</span>';
+        btn.classList.add('border-secondary', 'bg-surface-container-lowest');
+      });
+
+      document.getElementById('form-future').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('future-name').value.trim();
+        const price = parseFloat(document.getElementById('future-price').value);
+        if (!name || isNaN(price)) return;
+
+        const article = document.createElement('article');
+        article.className = 'bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-lg';
+        article.innerHTML =
+          '<header class="flex items-start justify-between gap-md">' +
+            '<div class="flex flex-col gap-xs">' +
+              '<span class="font-mono text-mono-sm text-tertiary uppercase">Nuevo deseo</span>' +
+              '<h3 class="font-title text-title-md text-on-surface"></h3>' +
+            '</div>' +
+            '<span class="font-mono text-mono-lg text-on-surface tabular-nums"></span>' +
+          '</header>' +
+          '<p class="font-body text-body-md text-on-surface-variant">Listo para incorporar cuando abras un lienzo limpio.</p>' +
+          '<footer class="pt-md border-t border-outline-variant flex items-center justify-between gap-sm">' +
+            '<span class="font-mono text-mono-sm text-outline">Sin fecha definida</span>' +
+            '<button type="button" class="btn-move-lienzo inline-flex items-center gap-xs px-md py-xs rounded bg-surface-container-high text-secondary border border-outline-variant hover:border-secondary font-label text-label-sm transition-colors duration-state-change">' +
+              '<span class="material-symbols-outlined text-body-lg">view_column</span>' +
+              '<span>Agregar al lienzo</span>' +
+            '</button>' +
+          '</footer>';
+        article.querySelector('h3').textContent = name;
+        article.querySelector('.text-mono-lg').textContent = price.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        document.getElementById('future-grid').prepend(article);
+        e.target.reset();
+      });
+    })();
+  </script>
+
+
+<th:block th:replace="~{fragments/layout :: mobileMenu}"></th:block>
+<th:block th:replace="~{fragments/layout :: feedback}"></th:block>
+</body></html>

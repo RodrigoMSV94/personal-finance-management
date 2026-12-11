@@ -1,86 +1,83 @@
 # Ejecutar y detener la aplicación en local
 
-Instrucciones para Windows y PowerShell. Necesitas **Java 21** y **Docker Desktop** iniciado.
+Guía para Windows y PowerShell con PostgreSQL local mediante Docker Compose. Necesitas **Java 21** y **Docker Desktop** iniciado. PostgreSQL guarda los datos en un volumen de Docker para que tus registros de prueba sigan disponibles después de cerrar la aplicación o parar la base de datos.
 
 ## Primera vez
 
-Abre PowerShell y entra en la carpeta del proyecto:
+Abre PowerShell en la carpeta del proyecto:
 
 ```powershell
 cd C:\Users\rodri\Documents\workspace\personal-finance-management
 ```
 
-Crea el archivo de variables local y arranca PostgreSQL:
+Si todavía no existe `.env`, créalo desde el ejemplo e inicia PostgreSQL:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d postgres
+docker compose ps
 ```
 
-`Copy-Item` solo es necesario la primera vez. La base de datos queda guardada en un volumen de Docker y persiste aunque pares el contenedor.
+La configuración local usa la base `personal_finance`, el usuario `finance_app` y el puerto `5434`. Copia `.env.example` a `.env` y establece una contraseña local única en `POSTGRES_PASSWORD` y `SPRING_DATASOURCE_PASSWORD`. Docker Compose enlaza el puerto únicamente a `127.0.0.1`.
 
 ## Iniciar la aplicación
 
-Con PostgreSQL en marcha, ejecuta desde la carpeta del proyecto:
+Con PostgreSQL en marcha, ejecuta:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Espera a que Spring Boot indique que la aplicación ha iniciado y abre:
+No actives el perfil `h2`: el comando anterior utiliza PostgreSQL. Liquibase crea o actualiza el esquema al iniciar. Mantén abierta la ventana de PowerShell y visita <http://localhost:8080/register> para crear tu usuario; después inicia sesión en <http://localhost:8080/login>.
 
-- Aplicación: <http://localhost:8080>
-- Crear una cuenta: <http://localhost:8080/register>
-- Iniciar sesión: <http://localhost:8080/login>
+## Cerrar y volver a iniciar
 
-Liquibase aplica las migraciones automáticamente al arrancar. Para utilizar la aplicación, mantén abierta esta ventana de PowerShell.
+Para cerrar la aplicación, pulsa **Ctrl+C** en la ventana donde se está ejecutando. Esto no detiene ni borra PostgreSQL.
 
-## Cerrar la aplicación
-
-En la ventana donde se está ejecutando, pulsa **Ctrl+C**. Esto detiene la aplicación, pero deja PostgreSQL encendido.
-
-Para detener también PostgreSQL:
+Para detener PostgreSQL sin borrar tus datos:
 
 ```powershell
 docker compose stop postgres
 ```
 
-Los datos siguen guardados. La próxima vez, inicia PostgreSQL y la aplicación con:
+La siguiente vez, desde la carpeta del proyecto:
 
 ```powershell
-cd C:\Users\rodri\Documents\workspace\personal-finance-management
 docker compose up -d postgres
 .\mvnw.cmd spring-boot:run
 ```
 
-Para detener los servicios de Compose sin borrar la base de datos también puedes usar:
+`docker compose down` también conserva el volumen. **No uses `docker compose down -v`** si quieres conservar los datos: `-v` elimina el volumen y la base de datos de pruebas.
+
+## Credenciales y conexión
+
+Los valores iniciales están en `.env.example`. Puedes cambiarlos antes de crear la base de datos. Si ya existe el volumen, cambiar `POSTGRES_USER` o `POSTGRES_PASSWORD` en `.env` no modifica automáticamente las credenciales de la base ya inicializada.
+
+Si cambias las credenciales o la URL, configura también las variables para la aplicación en la misma ventana de PowerShell:
 
 ```powershell
-docker compose down
-```
-
-**No uses `docker compose down -v` para detener el proyecto:** la opción `-v` elimina el volumen y borra los datos locales de PostgreSQL.
-
-## Configuración de la base de datos
-
-La configuración predeterminada de desarrollo coincide con `.env.example`: PostgreSQL está en `localhost:5434`, la base de datos se llama `personal_finance` y las credenciales de ejemplo son `finance_app` / `change-me-locally`.
-
-Si modificas usuario o contraseña en `.env`, `docker compose` los utilizará para PostgreSQL, pero PowerShell no carga ese archivo automáticamente para la aplicación. Define las variables en la misma ventana antes de arrancarla, por ejemplo:
-
-```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5434/personal_finance"
 $env:SPRING_DATASOURCE_USERNAME = "finance_app"
 $env:SPRING_DATASOURCE_PASSWORD = "tu-contraseña-local"
 .\mvnw.cmd spring-boot:run
 ```
 
-No uses las credenciales de ejemplo en un entorno accesible desde Internet.
+La aplicación se conecta a `localhost:5434`; el contenedor PostgreSQL escucha internamente en el puerto `5432`.
+
+## Alternativa sin Docker
+
+Si tienes PostgreSQL instalado directamente en Windows, crea una base y usuario locales y establece `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` con tus valores antes de ejecutar `.\mvnw.cmd spring-boot:run`.
+
+Para pruebas rápidas también está disponible el perfil H2, que es independiente de PostgreSQL:
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
 
 ## Ejecutar las pruebas
-
-Desde la carpeta del proyecto:
 
 ```powershell
 .\mvnw.cmd verify
 ```
 
-Las pruebas PostgreSQL de Testcontainers necesitan Docker en ejecución.
+Las pruebas de integración PostgreSQL con Testcontainers requieren Docker en ejecución.

@@ -23,6 +23,11 @@ public class FixedExpenseService {
         return fixedExpensePort.templatesForUser(userId);
     }
 
+    @Transactional(readOnly = true)
+    public List<FixedExpenseTemplate> allTemplates(long userId) {
+        return fixedExpensePort.allTemplatesForUser(userId);
+    }
+
     @Transactional
     public FixedExpenseTemplate saveTemplate(long userId, FixedExpenseTemplate template) {
         validateTypes(template.movementType(), template.expenseType());
@@ -32,6 +37,11 @@ public class FixedExpenseService {
     @Transactional
     public boolean deactivateTemplate(long userId, long templateId) {
         return fixedExpensePort.deactivateTemplate(userId, templateId);
+    }
+
+    @Transactional
+    public boolean activateTemplate(long userId, long templateId) {
+        return fixedExpensePort.activateTemplate(userId, templateId);
     }
 
     @Transactional
@@ -48,6 +58,12 @@ public class FixedExpenseService {
     public int prepareDrafts(long userId, YearMonth month, MovementType movementType, ExpenseType expenseType) {
         validateTypes(movementType, expenseType);
         return fixedExpensePort.prepareDrafts(userId, month, movementType, expenseType);
+    }
+
+    @Transactional
+    public FixedExpenseDraft createDraft(long userId, YearMonth month, FixedExpenseDraft draft) {
+        validateTypes(draft.movementType(), draft.expenseType());
+        return fixedExpensePort.createDraft(userId, month, draft);
     }
 
     @Transactional

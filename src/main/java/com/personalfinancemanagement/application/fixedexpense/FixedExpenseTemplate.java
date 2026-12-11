@@ -7,4 +7,4 @@ import com.personalfinancemanagement.domain.movement.PaymentMethod;
 
 public record FixedExpenseTemplate(Long id, String description, BigDecimal amount, long categoryId,
                                    MovementType movementType, ExpenseType expenseType,
-                                   PaymentMethod paymentMethod, String notes) {}
+                                   PaymentMethod paymentMethod, String notes, boolean active) {}

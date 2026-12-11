@@ -40,6 +40,12 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<FixedExpenseTemplate> allTemplatesForUser(long userId) {
+        return templates.findByUserIdOrderByDescription(userId).stream().map(this::toTemplate).toList();
+    }
+
+    @Override
     @Transactional
     public FixedExpenseTemplate saveTemplate(long userId, FixedExpenseTemplate template) {
         FixedExpenseTemplateJpaEntity entity;
@@ -57,7 +63,9 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         entity.setExpenseType(template.expenseType());
         entity.setPaymentMethod(template.paymentMethod());
         entity.setNotes(blankToNull(template.notes()));
-        entity.setActive(true);
+        if (template.id() == null) {
+            entity.setActive(true);
+        }
         return toTemplate(templates.save(entity));
     }
 
@@ -66,6 +74,15 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     public boolean deactivateTemplate(long userId, long templateId) {
         return templates.findByIdAndUserId(templateId, userId).map(template -> {
             template.setActive(false);
+            return true;
+        }).orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public boolean activateTemplate(long userId, long templateId) {
+        return templates.findByIdAndUserId(templateId, userId).map(template -> {
+            template.setActive(true);
             return true;
         }).orElse(false);
     }
@@ -107,6 +124,15 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             created++;
         }
         return created;
+    }
+
+    @Override
+    @Transactional
+    public FixedExpenseDraft createDraft(long userId, YearMonth month, FixedExpenseDraft value) {
+        CategoryJpaEntity category = categoryForUser(value.categoryId(), userId, value.movementType());
+        FixedExpenseDraftJpaEntity draft = createDraft(userId, month, null, category, value.description(),
+                value.amount(), value.movementType(), value.expenseType(), value.paymentMethod(), value.notes());
+        return toDraft(draft);
     }
 
     @Override
@@ -215,6 +241,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
             entity.setAmount(movement.amount());
             entity.setMovementType(movement.movementType());
             entity.setMovementDate(movement.movementDate());
+            entity.setPaymentMethod(movement.paymentMethod());
             entity.setExpenseType(movement.expenseType());
             entity.setAntExpense(false);
             entity.setNotes(movement.notes());
@@ -223,10 +250,10 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         return Optional.of(toDraft(drafts.save(draft)));
     }
 
-    private void createDraft(long userId, YearMonth month, FixedExpenseTemplateJpaEntity template,
-                             CategoryJpaEntity category, String description, BigDecimal amount,
-                             MovementType movementType, ExpenseType expenseType,
-                             PaymentMethod paymentMethod, String notes) {
+    private FixedExpenseDraftJpaEntity createDraft(long userId, YearMonth month, FixedExpenseTemplateJpaEntity template,
+                                                    CategoryJpaEntity category, String description, BigDecimal amount,
+                                                    MovementType movementType, ExpenseType expenseType,
+                                                    PaymentMethod paymentMethod, String notes) {
         FixedExpenseDraftJpaEntity draft = new FixedExpenseDraftJpaEntity();
         draft.setUser(users.getReferenceById(userId));
         draft.setTemplate(template);
@@ -239,7 +266,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
         draft.setExpenseType(expenseType);
         draft.setPaymentMethod(paymentMethod);
         draft.setNotes(notes);
-        drafts.save(draft);
+        return drafts.save(draft);
     }
 
     private CategoryJpaEntity categoryForUser(long categoryId, long userId, MovementType movementType) {
@@ -250,7 +277,7 @@ class FixedExpensePersistenceAdapter implements FixedExpensePort {
     private FixedExpenseTemplate toTemplate(FixedExpenseTemplateJpaEntity entity) {
         return new FixedExpenseTemplate(entity.getId(), entity.getDescription(), entity.getAmount(),
                 entity.getCategory().getId(), entity.getMovementType(), entity.getExpenseType(),
-                entity.getPaymentMethod(), entity.getNotes());
+                entity.getPaymentMethod(), entity.getNotes(), entity.isActive());
     }
 
     private FixedExpenseDraft toDraft(FixedExpenseDraftJpaEntity entity) {

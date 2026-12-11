@@ -48,3 +48,10 @@ databaseChangeLog:
         - sqlFile:
             path: db/changelog/changes/007-fixed-income-and-expense-data.sql
             relativeToChangelogFile: false
+  - changeSet:
+      id: 008-kronos-features
+      author: personal-finance-management
+      changes:
+        - sqlFile:
+            path: db/changelog/changes/008-kronos-features.sql
+            relativeToChangelogFile: false

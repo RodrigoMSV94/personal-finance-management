@@ -3,6 +3,7 @@ package com.personalfinancemanagement.application.port;
 import com.personalfinancemanagement.domain.movement.FinancialMovement;
 import com.personalfinancemanagement.domain.movement.ExpenseType;
 import com.personalfinancemanagement.domain.movement.MovementType;
+import com.personalfinancemanagement.domain.movement.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,6 +20,9 @@ public interface FinancialMovementPort {
     MovementPage findForUser(long userId, LocalDate from, LocalDate until, MovementType type, int page, int pageSize);
 
     BigDecimal totalForUser(long userId, MovementType type, LocalDate from, LocalDate until);
+
+    BigDecimal totalForUserByPaymentMethod(long userId, MovementType type, PaymentMethod paymentMethod,
+                                           LocalDate from, LocalDate until);
 
     BigDecimal totalExpensesByClassification(long userId, ExpenseType classification, LocalDate from, LocalDate until);
 
