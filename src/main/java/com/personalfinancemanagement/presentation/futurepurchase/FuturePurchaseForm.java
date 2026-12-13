@@ -30,6 +30,10 @@ public class FuturePurchaseForm {
         return new FuturePurchase(null, name, estimatedPrice, priority, notes, false, null);
     }
 
+    public FuturePurchase toPurchase(long id) {
+        return new FuturePurchase(id, name, estimatedPrice, priority, notes, false, null);
+    }
+
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public BigDecimal getEstimatedPrice() { return estimatedPrice; }

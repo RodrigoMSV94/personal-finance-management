@@ -67,6 +67,24 @@ public class FuturePurchaseController {
         return "redirect:/compras-futuras";
     }
 
+    @PostMapping("/{id}/edit")
+    public String update(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
+                         @Valid @ModelAttribute("purchaseForm") FuturePurchaseForm form,
+                         BindingResult result, @RequestParam(required = false) String period,
+                         RedirectAttributes attributes) {
+        if (result.hasErrors()) {
+            attributes.addFlashAttribute("errorMessage", "Revisa el nombre, precio y prioridad de la compra.");
+            return redirectToPeriod(period);
+        }
+        try {
+            purchaseService.update(user.id(), id, form.toPurchase(id));
+            attributes.addFlashAttribute("successMessage", "Compra futura actualizada.");
+        } catch (IllegalArgumentException exception) {
+            attributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return redirectToPeriod(period);
+    }
+
     @PostMapping("/{id}/add-to-canvas")
     public String addToCanvas(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable long id,
                               @RequestParam String period, @RequestParam long categoryId,
@@ -108,5 +126,10 @@ public class FuturePurchaseController {
             attributes.addFlashAttribute("errorMessage", "El mes seleccionado no es válido.");
             return YearMonth.now(clock);
         }
+    }
+
+    private String redirectToPeriod(String period) {
+        return period == null || period.isBlank() ? "redirect:/compras-futuras"
+                : "redirect:/compras-futuras?period=" + period;
     }
 }

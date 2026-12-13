@@ -47,6 +47,14 @@ public class FuturePurchaseService {
     }
 
     @Transactional
+    public FuturePurchase update(long userId, long id, FuturePurchase purchase) {
+        FuturePurchase existing = purchasePort.findForUser(userId, id)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró la compra futura."));
+        return save(userId, new FuturePurchase(id, purchase.name(), purchase.estimatedPrice(), purchase.priority(),
+                purchase.notes(), existing.addedToCanvas(), existing.createdAt()));
+    }
+
+    @Transactional
     public boolean markAddedToCanvas(long userId, long id) {
         return purchasePort.markAddedToCanvas(userId, id);
     }
