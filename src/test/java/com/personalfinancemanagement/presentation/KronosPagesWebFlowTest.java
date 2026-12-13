@@ -168,6 +168,19 @@ class KronosPagesWebFlowTest {
                 .andExpect(status().is3xxRedirection());
         var purchase = futurePurchases.findByUserIdAndActiveTrueOrderByPriorityDescCreatedAtDesc(userId)
                 .get(0);
+        mockMvc.perform(get("/compras-futuras").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Editar compra")))
+                .andExpect(content().string(containsString("Guardar cambios")));
+        mockMvc.perform(post("/compras-futuras/{id}/edit", purchase.getId()).session(session).with(csrf())
+                        .param("name", "Auriculares inalámbricos").param("estimatedPrice", "59.99")
+                        .param("priority", "MEDIUM").param("notes", "Cancelación de ruido mejorada"))
+                .andExpect(status().is3xxRedirection());
+        purchase = futurePurchases.findByIdAndUserIdAndActiveTrue(purchase.getId(), userId).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals("Auriculares inalámbricos", purchase.getName());
+        org.junit.jupiter.api.Assertions.assertEquals(new java.math.BigDecimal("59.99"), purchase.getEstimatedPrice());
+        org.junit.jupiter.api.Assertions.assertEquals("MEDIUM", purchase.getPriority().name());
+        org.junit.jupiter.api.Assertions.assertEquals("Cancelación de ruido mejorada", purchase.getNotes());
         mockMvc.perform(post("/compras-futuras/{id}/add-to-canvas", purchase.getId()).session(session).with(csrf())
                         .param("period", "2027-01").param("categoryId", Long.toString(categoryId)))
                 .andExpect(status().is3xxRedirection());
@@ -175,7 +188,7 @@ class KronosPagesWebFlowTest {
                 .findByIdAndUserIdAndActiveTrue(purchase.getId(), userId).orElseThrow().isAddedToCanvas());
         org.junit.jupiter.api.Assertions.assertTrue(drafts
                 .findByUserIdAndYearAndMonthAndActiveTrueOrderByDescription(userId, 2027, 1)
-                .stream().anyMatch(draft -> draft.getDescription().equals("Auriculares")
+                .stream().anyMatch(draft -> draft.getDescription().equals("Auriculares inalámbricos")
                         && draft.getMovementType() == MovementType.EXPENSE
                         && draft.getExpenseType() == ExpenseType.VARIABLE));
         mockMvc.perform(get("/lienzo").session(session).param("period", "2027-01"))
